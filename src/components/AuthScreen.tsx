@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Lock, LogIn, ShieldAlert, User as UserIcon, UserPlus } from 'lucide-react';
-import { loginWithUsername, registerWithUsername } from '../firebase';
+import { firebaseProjectId, loginWithUsername, registerWithUsername } from '../firebase';
 import { CLASS_LIST } from '../game/classes';
 import { getSpriteBank } from '../game/sprites';
 
@@ -176,7 +176,7 @@ export const AuthScreen: React.FC = () => {
             </div>
             {needsEnableHelp && (
               <div className="text-[11px] font-mono text-amber-200 pl-6">
-                Project: canvas-goal-sc43l → Authentication → Sign-in method → Email/Password → Enable.
+                Project: {firebaseProjectId} → Authentication → Sign-in method → Email/Password → Enable.
               </div>
             )}
           </div>

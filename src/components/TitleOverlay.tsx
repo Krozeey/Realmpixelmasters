@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, LogOut, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Coins, LogOut, Plus, Trash2 } from 'lucide-react';
 import { CLASS_LIST, CLASSES } from '../game/classes';
 import { getItem } from '../game/items';
 import { MAX_CHARACTER_SLOTS } from '../game/roster';
@@ -8,6 +8,7 @@ import { ClassId, SavedCharacter } from '../game/types';
 
 interface TitleOverlayProps {
   userEmail: string;
+  gold: number;
   loadingRoster: boolean;
   bestFame: number;
   roster: SavedCharacter[];
@@ -21,6 +22,7 @@ interface TitleOverlayProps {
 
 export const TitleOverlay: React.FC<TitleOverlayProps> = ({
   userEmail,
+  gold,
   loadingRoster,
   bestFame,
   roster,
@@ -72,8 +74,13 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                   ? 'Loading your saved characters...'
                   : `Select an existing character or create a new one (${roster.length}/${MAX_CHARACTER_SLOTS} slots used).`}
               </p>
-              <div className="flex items-center gap-2 mt-1.5 text-[11px] font-mono text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] font-mono text-slate-400">
                 <span className="truncate max-w-[220px]">{userEmail}</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 text-amber-300 font-bold tabular-nums">
+                  <Coins className="w-3 h-3 text-amber-400" />
+                  {gold.toLocaleString()}g
+                </span>
                 <span>·</span>
                 <button
                   type="button"
@@ -132,6 +139,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                 char.equipmentIds.weapon ? getItem(char.equipmentIds.weapon) : null,
                 char.equipmentIds.ability ? getItem(char.equipmentIds.ability) : null,
                 char.equipmentIds.armor ? getItem(char.equipmentIds.armor) : null,
+                char.equipmentIds.neck ? getItem(char.equipmentIds.neck) : null,
                 char.equipmentIds.ring ? getItem(char.equipmentIds.ring) : null,
               ];
               const isConfirmingDelete = confirmDeleteId === char.id;
@@ -188,7 +196,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
                   </div>
 
                   {/* Equipped Gear Strip */}
-                  <div className="grid grid-cols-4 gap-1 bg-[#090b10] border border-[#1f2434] p-1">
+                  <div className="grid grid-cols-5 gap-1 bg-[#090b10] border border-[#1f2434] p-1">
                     {equipItems.map((item, sIdx) => (
                       <div
                         key={sIdx}
@@ -354,7 +362,7 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
           <div className="space-y-1 font-mono text-slate-300">
             <div className="font-sans font-semibold text-sky-300">Controls</div>
             <div>WASD Move · Click Shoot · Space Ability</div>
-            <div>Q/E Rotate · R Nexus · 1/2 Pots · F Portal</div>
+            <div>C Off-Center · R Nexus · 1/2 Pots · F Interact</div>
           </div>
         </div>
 

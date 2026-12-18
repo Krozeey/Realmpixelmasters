@@ -4,13 +4,13 @@ export type ZoneId = 'TUTORIAL' | 'NEXUS' | 'BEACH' | 'LOWLANDS' | 'HIGHLANDS' |
 
 export type ClassId = 'wizard' | 'archer' | 'knight' | 'priest' | 'rogue' | 'necromancer';
 
-export type ItemCategory = 'weapon' | 'ability' | 'armor' | 'ring' | 'consumable';
+export type ItemCategory = 'weapon' | 'ability' | 'armor' | 'neck' | 'ring' | 'consumable';
 
 export type WeaponKind = 'staff' | 'bow' | 'sword' | 'wand' | 'dagger';
 export type ArmorKind = 'robe' | 'leather' | 'heavy';
 export type AbilityKind = 'spell' | 'quiver' | 'shield' | 'tome' | 'cloak' | 'skull';
 
-export type BagTier = 'brown' | 'purple' | 'blue' | 'white';
+export type BagTier = 'brown' | 'purple' | 'blue' | 'crimson' | 'gold';
 
 export interface CharacterStats {
   maxHp: number;
@@ -56,12 +56,14 @@ export interface ItemDefinition {
   id: string;
   name: string;
   category: ItemCategory;
-  tier: string; // 'T0', 'T1', 'T2', 'T3', 'T4', 'UT', or 'POT'
+  tier: string; // 'T0'..'T8', 'R', 'UR', 'MR', 'G', 'POT', or 'KEY'
   spriteId: string;
   description: string;
   weaponKind?: WeaponKind;
   armorKind?: ArmorKind;
   abilityKind?: AbilityKind;
+  dungeonId?: MapId;
+  keyKind?: 'dungeon' | 'raid';
   // Weapon stats
   minDmg?: number;
   maxDmg?: number;
@@ -85,12 +87,14 @@ export interface ItemDefinition {
   permanentStat?: keyof CharacterStats;
   permanentAmount?: number;
   fameBonus?: number;
+  goldValue?: number;
 }
 
 export interface EquipmentLoadout {
   weapon: ItemDefinition | null;
   ability: ItemDefinition | null;
   armor: ItemDefinition | null;
+  neck: ItemDefinition | null;
   ring: ItemDefinition | null;
 }
 
@@ -106,6 +110,16 @@ export type EnemyKind =
   | 'medusa'
   | 'beholder'
   | 'ghost_god'
+  | 'cove_deckhand'
+  | 'cove_captain'
+  | 'crypt_skeleton'
+  | 'crypt_lich'
+  | 'lair_spider'
+  | 'lair_broodmother'
+  | 'forge_golem'
+  | 'forge_colossus'
+  | 'sanctum_acolyte'
+  | 'sanctum_archon'
   | 'dummy';
 
 export interface EnemyEntity {
@@ -136,8 +150,56 @@ export interface EnemyEntity {
   isElder?: boolean;
   isFortressGuard?: boolean;
   fortressName?: string;
+  isDungeonBoss?: boolean;
+  dungeonId?: MapId;
   dmgScale?: number;
   isDummy?: boolean;
+}
+
+export interface WorldChest {
+  id: number;
+  mapId: MapId;
+  zone: ZoneId;
+  x: number;
+  y: number;
+  kind: 'world' | 'boss';
+  dungeonId?: MapId;
+  minGold: number;
+  maxGold: number;
+  opened: boolean;
+  locked?: boolean;
+  respawnAtMs: number;
+  ttl?: number;
+  label: string;
+}
+
+export interface DungeonDoor {
+  id: string;
+  x: number;
+  y: number;
+  dungeonMapId: MapId;
+  label: string;
+  biomeZone: ZoneId;
+  keyItemId: string;
+  keyName: string;
+  spriteId: string;
+  openedUntilMs: number;
+  recommendedLevel: number;
+}
+
+export interface GroundTelegraph {
+  id: number;
+  mapId: MapId;
+  x: number;
+  y: number;
+  radius: number;
+  age: number;
+  duration: number;
+  damage: number;
+  color: string;
+  kind: 'meteor' | 'shockwave' | 'poison' | 'void';
+  burstCount?: number;
+  burstSpeed?: number;
 }
 
 export interface FortressInfo {
@@ -172,6 +234,11 @@ export interface ProjectileEntity {
   bombTargetY?: number;
   bombFuse?: number;
   bombSubDmg?: number;
+  isHazardBomb?: boolean;
+  hazardKind?: 'fire' | 'poison' | 'void';
+  hazardRadius?: number;
+  hazardDuration?: number;
+  hazardDamage?: number;
 }
 
 export interface LootBagEntity {
@@ -232,6 +299,7 @@ export interface SavedCharacter {
     weapon: string | null;
     ability: string | null;
     armor: string | null;
+    neck?: string | null;
     ring: string | null;
   };
   inventoryIds: (string | null)[];
@@ -240,11 +308,35 @@ export interface SavedCharacter {
   createdAt: number;
 }
 
+export type MapId =
+  | 'TUTORIAL'
+  | 'NEXUS'
+  | 'REALM'
+  | 'VAULT'
+  | 'AUCTION'
+  | 'HOUSING'
+  | 'DUNGEON_COVE'
+  | 'DUNGEON_CRYPT'
+  | 'DUNGEON_LAIR'
+  | 'DUNGEON_FORGE'
+  | 'DUNGEON_SANCTUM';
+
+export interface NearbyInteractable {
+  kind: 'portal' | 'npc' | 'chest' | 'door' | 'key' | 'node';
+  id: string;
+  label: string;
+  prompt: string;
+}
+
 export interface HudSnapshot {
   phase: GamePhase;
   zone: ZoneId;
+  mapId: MapId;
+  roomLabel: string;
+  regionLabel: string;
   activeCharacterId: string | null;
   username: string;
+  gold: number;
   classId: ClassId;
   className: string;
   level: number;
@@ -263,6 +355,7 @@ export interface HudSnapshot {
   maxPotions: number;
   nearbyBag: LootBagEntity | null;
   nearPortal: boolean;
+  nearbyInteractable: NearbyInteractable | null;
   kills: number;
   godKills: number;
   cameraAngleDeg: number;
@@ -273,6 +366,21 @@ export interface HudSnapshot {
   tutorialCleared: boolean;
   tutorialHint: string;
   cloaked: boolean;
+  remoteVitals: RemotePlayerVitals[];
+}
+
+export interface RemotePlayerVitals {
+  uid: string;
+  username: string;
+  classId: ClassId;
+  hp: number;
+  maxHp: number;
+  mp: number;
+  maxMp: number;
+  zone: string;
+  region?: string;
+  x: number;
+  y: number;
 }
 
 export interface DeathSummary {
@@ -290,3 +398,257 @@ export interface DeathSummary {
   highestZone: ZoneId;
   timeAliveSec: number;
 }
+
+export type AuctionDurationHours = 2 | 8 | 24;
+export type AuctionStatus = 'active' | 'sold' | 'cancelled' | 'expired';
+
+export interface AuctionListing {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  itemId: string;
+  itemName: string;
+  category: ItemCategory;
+  tier: string;
+  usableClasses: ClassId[];
+  startingBid: number;
+  currentBid: number;
+  buyoutPrice: number | null;
+  highestBidderId: string | null;
+  highestBidderName: string | null;
+  durationHours: AuctionDurationHours;
+  status: AuctionStatus;
+  sellerClaimed: boolean;
+  bidderClaimed: boolean;
+  createdAtMs: number;
+  expiresAtMs: number;
+}
+
+export interface AuctionRefund {
+  id: string;
+  auctionId: string;
+  recipientId: string;
+  amount: number;
+  itemName: string;
+  claimed: boolean;
+  createdAtMs: number;
+}
+
+export type PlayerRole = 'admin' | 'vip' | 'player';
+
+export interface RoomPlayerEntry {
+  peerId: string;
+  uid: string;
+  username: string;
+  zone: string;
+  region: string;
+  tx: number;
+  ty: number;
+  role: PlayerRole;
+  updatedAt: number;
+}
+
+export type MaterialId =
+  | 'timber'
+  | 'stone'
+  | 'iron_ore'
+  | 'arcane_dust'
+  | 'boss_core'
+  | 'wild_berry'
+  | 'sun_berry'
+  | 'moon_berry'
+  | 'oak_plank'
+  | 'iron_ingot'
+  | 'enchant_scroll';
+
+export type MaterialsSatchel = Record<MaterialId, number>;
+
+export type ProfessionId = 'mining' | 'woodcutting' | 'enchanting';
+
+export interface ProfessionProgress {
+  level: number;
+  xp: number;
+}
+
+export type ProfessionsState = Record<ProfessionId, ProfessionProgress>;
+
+export type GatherNodeKind =
+  | 'berry_wild'
+  | 'berry_sun'
+  | 'berry_moon'
+  | 'tree_oak'
+  | 'ore_iron'
+  | 'ore_arcane';
+
+export interface WorldGatherNode {
+  id: number;
+  kind: GatherNodeKind;
+  x: number;
+  y: number;
+  zone: ZoneId;
+  spriteId: string;
+  label: string;
+  depletedUntilMs: number;
+}
+
+export interface FloorKeyDrop {
+  id: number;
+  mapId: MapId;
+  x: number;
+  y: number;
+  item: ItemDefinition;
+  ttl: number;
+}
+
+export interface FloorHazardZone {
+  id: number;
+  mapId: MapId;
+  x: number;
+  y: number;
+  radius: number;
+  damage: number;
+  kind: 'fire' | 'poison' | 'void';
+  color: string;
+  age: number;
+  maxAge: number;
+  tickTimer: number;
+}
+
+export interface PeerStatePayload {
+  uid?: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  hp: number;
+  maxHp: number;
+  mp?: number;
+  maxMp?: number;
+  class: ClassId;
+  username: string;
+  zone: string;
+  region?: string;
+  timestamp: number;
+  isAdmin?: boolean;
+  armorGlowTier?: 'R' | 'UR' | 'MR' | 'G' | null;
+}
+
+export interface FriendEntry {
+  uid: string;
+  username: string;
+  role: PlayerRole;
+  addedAtMs: number;
+}
+
+export interface BlockedPlayerEntry {
+  uid: string;
+  username: string;
+  blockedAtMs: number;
+}
+
+export type GroupType = 'party' | 'raid';
+
+export interface GroupMember {
+  uid: string;
+  username: string;
+  role: PlayerRole;
+  classId: ClassId;
+}
+
+export interface PlayerGroup {
+  id: string;
+  type: GroupType;
+  leaderUid: string;
+  leaderName: string;
+  memberUids: string[];
+  members: GroupMember[];
+  createdAtMs: number;
+}
+
+export interface GroupInvite {
+  id: string;
+  groupId: string;
+  groupType: GroupType;
+  fromUid: string;
+  fromUsername: string;
+  fromRole: PlayerRole;
+  toUid: string;
+  toUsername: string;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAtMs: number;
+}
+
+export type ChatTab = 'world' | 'game' | 'party' | 'raid' | 'trade';
+export type ChatChannel = ChatTab | 'announcement';
+
+export interface FriendRequest {
+  id: string;
+  participants: string[];
+  fromUid: string;
+  fromUsername: string;
+  fromRole: PlayerRole;
+  toUid: string;
+  toUsername: string;
+  toRole: PlayerRole;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAtMs: number;
+}
+
+export interface SocialSettings {
+  uid: string;
+  allowTrades: boolean;
+  allowWhispers: boolean;
+}
+
+export interface ChatMessageEntry {
+  id: string;
+  channel: ChatChannel;
+  senderUid: string;
+  senderName: string;
+  senderRole: PlayerRole;
+  text: string;
+  color?: string;
+  whisperPeerUid?: string;
+  whisperPeerName?: string;
+  isWhisper?: boolean;
+  createdAtMs: number;
+}
+
+export interface WhisperEntry {
+  id: string;
+  participants: string[];
+  fromUid: string;
+  fromUsername: string;
+  fromRole: PlayerRole;
+  toUid: string;
+  toUsername: string;
+  text: string;
+  createdAtMs: number;
+}
+
+export type TradeStatus = 'pending' | 'active' | 'completed' | 'cancelled' | 'declined';
+
+export interface TradeSession {
+  id: string;
+  participantUids: string[];
+  fromUid: string;
+  fromUsername: string;
+  fromRole: PlayerRole;
+  toUid: string;
+  toUsername: string;
+  toRole: PlayerRole;
+  status: TradeStatus;
+  fromOfferSlots: number[];
+  fromOfferItemIds: string[];
+  fromOfferGold: number;
+  toOfferSlots: number[];
+  toOfferItemIds: string[];
+  toOfferGold: number;
+  fromAccepted: boolean;
+  toAccepted: boolean;
+  fromApplied: boolean;
+  toApplied: boolean;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+

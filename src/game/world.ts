@@ -1,7 +1,15 @@
-import { FortressInfo, ZoneId } from './types';
+import {
+  DungeonDoor,
+  EnemyKind,
+  FortressInfo,
+  MapId,
+  WorldChest,
+  WorldGatherNode,
+  ZoneId,
+} from './types';
 
 export const TILE_SIZE = 32;
-export const NEXUS_SIZE = 40;
+export const NEXUS_SIZE = 44;
 export const REALM_SIZE = 640;
 
 export const enum TileKind {
@@ -23,6 +31,8 @@ export const enum TileKind {
   FORTRESS_FLOOR = 15,
   FORTRESS_WALL = 16,
   FORTRESS_ALTAR = 17,
+  HOUSING_WOOD = 18,
+  HOUSING_RUG = 19,
 }
 
 export interface WorldProp {
@@ -33,8 +43,187 @@ export interface WorldProp {
   radius: number;
 }
 
+export interface WorldPortal {
+  id: string;
+  x: number; // world px
+  y: number; // world px
+  label: string;
+  targetMapId: MapId;
+  spritePrefix: string;
+  color: string;
+  glowColor: string;
+}
+
+export type NpcActionId =
+  | 'quick_sell'
+  | 'vault'
+  | 'auction'
+  | 'housing_chest'
+  | 'pet_home'
+  | 'potion_station'
+  | 'housing_upgrade';
+
+export interface WorldNpc {
+  id: string;
+  name: string;
+  title: string;
+  x: number; // world px
+  y: number; // world px
+  spriteId: string;
+  actionId: NpcActionId;
+  prompt: string;
+  accentColor: string;
+}
+
+export interface DungeonConfig {
+  mapId: MapId;
+  label: string;
+  biomeCode: number;
+  biomeZone: ZoneId;
+  keyItemId: string;
+  keyName: string;
+  doorSpriteId: string;
+  recommendedLevel: number;
+  difficulty: number; // 1..5
+  accentColor: string;
+  floorTile: TileKind;
+  wallTile: TileKind;
+  altarTile: TileKind;
+  pillarSprite: string;
+  mobKind: EnemyKind;
+  mobName: string;
+  bossKind: EnemyKind;
+  bossName: string;
+  goldMin: number;
+  goldMax: number;
+}
+
+export const DUNGEON_CONFIGS: Record<string, DungeonConfig> = {
+  DUNGEON_COVE: {
+    mapId: 'DUNGEON_COVE',
+    label: 'Pirate Cove',
+    biomeCode: 1,
+    biomeZone: 'BEACH',
+    keyItemId: 'key_cove',
+    keyName: 'Corsair Cove Key',
+    doorSpriteId: 'door_cove',
+    recommendedLevel: 3,
+    difficulty: 1,
+    accentColor: '#2dd4bf',
+    floorTile: TileKind.SAND,
+    wallTile: TileKind.TUTORIAL_WALL,
+    altarTile: TileKind.NEXUS_DAIS,
+    pillarSprite: 'prop_palm',
+    mobKind: 'cove_deckhand',
+    mobName: 'Cove Cutthroat',
+    bossKind: 'cove_captain',
+    bossName: 'Dread Captain Vance',
+    goldMin: 45,
+    goldMax: 75,
+  },
+  DUNGEON_CRYPT: {
+    mapId: 'DUNGEON_CRYPT',
+    label: 'Undead Crypt',
+    biomeCode: 2,
+    biomeZone: 'LOWLANDS',
+    keyItemId: 'key_crypt',
+    keyName: 'Bone Crypt Key',
+    doorSpriteId: 'door_crypt',
+    recommendedLevel: 7,
+    difficulty: 2,
+    accentColor: '#c084fc',
+    floorTile: TileKind.TUTORIAL_FLOOR,
+    wallTile: TileKind.TUTORIAL_WALL,
+    altarTile: TileKind.NEXUS_CARPET,
+    pillarSprite: 'prop_grave',
+    mobKind: 'crypt_skeleton',
+    mobName: 'Crypt Boneguard',
+    bossKind: 'crypt_lich',
+    bossName: 'Archlich Malakor',
+    goldMin: 75,
+    goldMax: 120,
+  },
+  DUNGEON_LAIR: {
+    mapId: 'DUNGEON_LAIR',
+    label: 'Venomous Lair',
+    biomeCode: 3,
+    biomeZone: 'HIGHLANDS',
+    keyItemId: 'key_lair',
+    keyName: 'Venom Lair Key',
+    doorSpriteId: 'door_lair',
+    recommendedLevel: 11,
+    difficulty: 3,
+    accentColor: '#4ade80',
+    floorTile: TileKind.HIGHLAND_GRASS,
+    wallTile: TileKind.FORTRESS_WALL,
+    altarTile: TileKind.HIGHLAND_STONE,
+    pillarSprite: 'prop_rock',
+    mobKind: 'lair_spider',
+    mobName: 'Venom Spinner',
+    bossKind: 'lair_broodmother',
+    bossName: 'Arachne Broodmother',
+    goldMin: 110,
+    goldMax: 165,
+  },
+  DUNGEON_FORGE: {
+    mapId: 'DUNGEON_FORGE',
+    label: 'Molten Forge',
+    biomeCode: 4,
+    biomeZone: 'HIGHLANDS',
+    keyItemId: 'key_forge',
+    keyName: 'Molten Forge Key',
+    doorSpriteId: 'door_forge',
+    recommendedLevel: 15,
+    difficulty: 4,
+    accentColor: '#fb923c',
+    floorTile: TileKind.FORTRESS_FLOOR,
+    wallTile: TileKind.FORTRESS_WALL,
+    altarTile: TileKind.FORTRESS_ALTAR,
+    pillarSprite: 'prop_hell_brazier',
+    mobKind: 'forge_golem',
+    mobName: 'Cinder Automaton',
+    bossKind: 'forge_colossus',
+    bossName: 'Ignis Forge Colossus',
+    goldMin: 150,
+    goldMax: 220,
+  },
+  DUNGEON_SANCTUM: {
+    mapId: 'DUNGEON_SANCTUM',
+    label: 'Astral Sanctum',
+    biomeCode: 4,
+    biomeZone: 'GODLANDS',
+    keyItemId: 'key_sanctum',
+    keyName: 'Astral Sanctum Key',
+    doorSpriteId: 'door_sanctum',
+    recommendedLevel: 18,
+    difficulty: 5,
+    accentColor: '#38bdf8',
+    floorTile: TileKind.GODLAND_ASH,
+    wallTile: TileKind.NEXUS_BORDER,
+    altarTile: TileKind.NEXUS_DAIS,
+    pillarSprite: 'prop_obsidian',
+    mobKind: 'sanctum_acolyte',
+    mobName: 'Astral Zealot',
+    bossKind: 'sanctum_archon',
+    bossName: 'High Archon Solarius',
+    goldMin: 200,
+    goldMax: 290,
+  },
+};
+
+export function isDungeonMapId(id: MapId): boolean {
+  return id.startsWith('DUNGEON_');
+}
+
+export interface DungeonSpawnPoint {
+  roomIndex: number;
+  x: number;
+  y: number;
+  isBoss: boolean;
+}
+
 export interface GameMap {
-  id: 'TUTORIAL' | 'NEXUS' | 'REALM';
+  id: MapId;
   size: number;
   tiles: Uint8Array;
   biomes: Uint8Array; // 0=NEXUS, 1=BEACH, 2=LOWLANDS, 3=HIGHLANDS, 4=GODLANDS, 5=TUTORIAL
@@ -44,10 +233,18 @@ export interface GameMap {
   propIndex: Int32Array;
   portalX: number; // world px
   portalY: number; // world px
+  extraPortals: WorldPortal[];
+  npcs: WorldNpc[];
   spawnX: number; // world px
   spawnY: number; // world px
   fountains: { x: number; y: number }[];
   fortresses: FortressInfo[];
+  dungeonDoors?: DungeonDoor[];
+  worldChests?: WorldChest[];
+  worldNodes?: WorldGatherNode[];
+  bossChestTile?: { x: number; y: number };
+  seed?: number;
+  dungeonSpawns?: DungeonSpawnPoint[];
 }
 
 function buildPropIndex(size: number, props: WorldProp[]): Int32Array {
@@ -199,6 +396,8 @@ export function createTutorialMap(): GameMap {
     propIndex: buildPropIndex(size, props),
     portalX: 39.5 * TILE_SIZE,
     portalY: 23.5 * TILE_SIZE,
+    extraPortals: [],
+    npcs: [],
     spawnX: 9.0 * TILE_SIZE,
     spawnY: 23.5 * TILE_SIZE,
     fountains: [],
@@ -216,8 +415,8 @@ export function createNexusMap(): GameMap {
   const props: WorldProp[] = [];
   const fountains: { x: number; y: number }[] = [];
 
-  const cx = Math.floor(size / 2);
-  const cy = Math.floor(size / 2);
+  const cx = Math.floor(size / 2); // 22
+  const cy = Math.floor(size / 2); // 22
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -228,42 +427,53 @@ export function createNexusMap(): GameMap {
       const dy = Math.abs(y - cy);
       const octDist = dx + dy;
 
-      // Octagonal citadel outer silhouette
-      if (dx >= 15 || dy >= 15 || octDist >= 25) {
+      // Grand Octagonal Citadel outer silhouette
+      if (dx >= 17 || dy >= 17 || octDist >= 29) {
         tiles[idx] = TileKind.VOID;
         solid[idx] = 1;
-      } else if (dx === 14 || dy === 14 || octDist === 24) {
+      } else if (dx === 16 || dy === 16 || octDist === 28) {
         tiles[idx] = TileKind.NEXUS_BORDER;
         solid[idx] = 1;
       } else if (
-        // Northern Realm Portal Plaza Dais
-        (dx <= 3 && y >= cy - 10 && y <= cy - 6) ||
+        // North Realm Portal Dais
+        (dx <= 3 && y >= cy - 12 && y <= cy - 8) ||
+        // NW Vault Portal Dais
+        (Math.abs(x - (cx - 9)) <= 2 && Math.abs(y - (cy - 5)) <= 2) ||
+        // NE Auction House Portal Dais
+        (Math.abs(x - (cx + 9)) <= 2 && Math.abs(y - (cy - 5)) <= 2) ||
+        // SW Personal Housing Portal Dais
+        (Math.abs(x - (cx - 9)) <= 2 && Math.abs(y - (cy + 6)) <= 2) ||
         // Central Spawn Sanctuary Medallion
-        (dx <= 2 && Math.abs(y - (cy + 3)) <= 2 && dx + Math.abs(y - (cy + 3)) <= 3) ||
-        // Carpet trim border
-        (dx === 2 && y >= cy - 6 && y <= cy + 6)
+        (dx <= 3 && Math.abs(y - (cy + 3)) <= 3 && dx + Math.abs(y - (cy + 3)) <= 4) ||
+        // Quick-Sell Merchant Plaza Pad
+        (x >= cx - 5 && x <= cx - 2 && y >= cy && y <= cy + 2)
       ) {
         tiles[idx] = TileKind.NEXUS_DAIS;
       } else if (
-        // Main Royal Carpet Avenue & East-West Hall
-        (dx <= 1 && y >= cy - 8 && y <= cy + 8) ||
-        (dy <= 1 && x >= cx - 8 && x <= cx + 6)
+        // Main Royal Carpet Avenue (North-South)
+        (dx <= 1 && y >= cy - 9 && y <= cy + 8) ||
+        // Cross Avenue toward Vault & Auction portals
+        (Math.abs(y - (cy - 5)) <= 1 && x >= cx - 8 && x <= cx + 8) ||
+        // Southern Wing Walkway toward Housing & Training Yard
+        (Math.abs(y - (cy + 5)) <= 1 && x >= cx - 8 && x <= cx + 7)
       ) {
         tiles[idx] = TileKind.NEXUS_CARPET;
-      } else if (x >= cx + 5 && x <= cx + 11 && dy <= 3) {
-        // East Combat Training Yard stone dais border
+      } else if (x >= cx + 6 && x <= cx + 13 && y >= cy + 2 && y <= cy + 8) {
+        // South-East Combat Training Yard
         tiles[idx] =
-          x === cx + 5 || x === cx + 11 || dy === 3 ? TileKind.NEXUS_DAIS : TileKind.NEXUS_STONE;
+          x === cx + 6 || x === cx + 13 || y === cy + 2 || y === cy + 8
+            ? TileKind.NEXUS_DAIS
+            : TileKind.NEXUS_STONE;
       } else {
         tiles[idx] = TileKind.NEXUS_STONE;
       }
     }
   }
 
-  // Ornamental healing fountains
+  // Healing fountains flanking the northern avenue
   const fountainPositions = [
-    { x: cx - 5, y: cy - 3 },
-    { x: cx + 5, y: cy - 5 },
+    { x: cx - 4, y: cy - 2 },
+    { x: cx + 4, y: cy - 2 },
   ];
   for (const fp of fountainPositions) {
     props.push({ x: fp.x, y: fp.y, spriteId: 'prop_fountain', solid: true, radius: 13 });
@@ -271,36 +481,43 @@ export function createNexusMap(): GameMap {
     fountains.push({ x: (fp.x + 0.5) * TILE_SIZE, y: (fp.y + 0.5) * TILE_SIZE });
   }
 
-  // Grand Marble Pillars flanking avenues and alcoves
+  // Quick-Sell Merchant Stall right behind Merchant Barnaby
+  props.push({ x: cx - 4, y: cy, spriteId: 'prop_stall', solid: true, radius: 12 });
+  solid[cy * size + (cx - 4)] = 1;
+
+  // Grand Marble Pillars framing the Realm dais, side portal alcoves & spawn
   const pillars = [
-    [cx - 3, cy - 6],
-    [cx + 3, cy - 6],
-    [cx - 3, cy - 10],
-    [cx + 3, cy - 10],
-    [cx - 4, cy + 4],
-    [cx + 4, cy + 4],
-    [cx - 8, cy + 6],
-    [cx + 8, cy + 6],
-    [cx - 8, cy - 6],
-    [cx + 8, cy - 6],
-    [cx + 5, cy - 3],
-    [cx + 5, cy + 3],
+    [cx - 3, cy - 8],
+    [cx + 3, cy - 8],
+    [cx - 3, cy - 12],
+    [cx + 3, cy - 12],
+    [cx - 11, cy - 7],
+    [cx - 7, cy - 7],
+    [cx + 7, cy - 7],
+    [cx + 11, cy - 7],
+    [cx - 11, cy + 8],
+    [cx - 7, cy + 8],
+    [cx - 4, cy + 6],
+    [cx + 4, cy + 6],
   ];
   for (const [px, py] of pillars) {
     props.push({ x: px, y: py, spriteId: 'prop_pillar', solid: true, radius: 12 });
     solid[py * size + px] = 1;
   }
 
-  // Warm Sanctuary Braziers lighting up the spawn, portal plaza, and training yard
+  // Sanctuary Braziers
   const braziers = [
-    [cx - 2, cy - 8],
-    [cx + 2, cy - 8],
-    [cx - 2, cy + 2],
-    [cx + 2, cy + 2],
+    [cx - 2, cy - 10],
+    [cx + 2, cy - 10],
+    [cx - 2, cy + 1],
+    [cx + 2, cy + 1],
     [cx - 2, cy + 6],
     [cx + 2, cy + 6],
-    [cx + 10, cy - 2],
-    [cx + 10, cy + 2],
+    [cx - 11, cy - 3],
+    [cx + 11, cy - 3],
+    [cx - 11, cy + 4],
+    [cx + 12, cy + 3],
+    [cx + 12, cy + 7],
   ];
   for (const [bx, by] of braziers) {
     props.push({ x: bx, y: by, spriteId: 'prop_brazier', solid: true, radius: 11 });
@@ -309,10 +526,10 @@ export function createNexusMap(): GameMap {
 
   // Royal Banners & Courtyard Flora
   const banners = [
-    [cx - 1, cy - 11],
-    [cx + 1, cy - 11],
-    [cx - 10, cy - 2],
-    [cx - 10, cy + 2],
+    [cx - 1, cy - 13],
+    [cx + 1, cy - 13],
+    [cx - 9, cy - 8],
+    [cx + 9, cy - 8],
   ];
   for (const [bx, by] of banners) {
     props.push({ x: bx, y: by, spriteId: 'prop_banner', solid: true, radius: 10 });
@@ -320,12 +537,13 @@ export function createNexusMap(): GameMap {
   }
 
   const gardenProps: [number, number, string, boolean][] = [
-    [cx - 11, cy - 7, 'prop_pine', true],
-    [cx - 11, cy + 7, 'prop_pine', true],
-    [cx - 9, cy + 9, 'prop_bush', false],
-    [cx - 9, cy - 9, 'prop_bush', false],
-    [cx + 9, cy - 9, 'prop_bush', false],
-    [cx + 9, cy + 9, 'prop_bush', false],
+    [cx - 13, cy - 9, 'prop_pine', true],
+    [cx + 13, cy - 9, 'prop_pine', true],
+    [cx - 13, cy + 10, 'prop_pine', true],
+    [cx - 5, cy - 11, 'prop_bush', false],
+    [cx + 5, cy - 11, 'prop_bush', false],
+    [cx - 5, cy + 10, 'prop_flower', false],
+    [cx + 5, cy + 10, 'prop_flower', false],
   ];
   for (const [gx, gy, spriteId, isSolid] of gardenProps) {
     props.push({ x: gx, y: gy, spriteId, solid: isSolid, radius: 10 });
@@ -333,7 +551,54 @@ export function createNexusMap(): GameMap {
   }
 
   const portalTileX = cx;
-  const portalTileY = cy - 8;
+  const portalTileY = cy - 10;
+
+  const extraPortals: WorldPortal[] = [
+    {
+      id: 'portal_vault',
+      x: (cx - 9 + 0.5) * TILE_SIZE,
+      y: (cy - 5 + 0.5) * TILE_SIZE,
+      label: 'VAULT PORTAL',
+      targetMapId: 'VAULT',
+      spritePrefix: 'prop_portal_vault',
+      color: '#fbbf24',
+      glowColor: 'rgba(245, 158, 11, 0.25)',
+    },
+    {
+      id: 'portal_auction',
+      x: (cx + 9 + 0.5) * TILE_SIZE,
+      y: (cy - 5 + 0.5) * TILE_SIZE,
+      label: 'AUCTION HOUSE',
+      targetMapId: 'AUCTION',
+      spritePrefix: 'prop_portal_auction',
+      color: '#c084fc',
+      glowColor: 'rgba(168, 85, 247, 0.25)',
+    },
+    {
+      id: 'portal_housing',
+      x: (cx - 9 + 0.5) * TILE_SIZE,
+      y: (cy + 6 + 0.5) * TILE_SIZE,
+      label: 'PERSONAL HOUSING',
+      targetMapId: 'HOUSING',
+      spritePrefix: 'prop_portal_housing',
+      color: '#34d399',
+      glowColor: 'rgba(16, 185, 129, 0.25)',
+    },
+  ];
+
+  const npcs: WorldNpc[] = [
+    {
+      id: 'npc_quick_sell',
+      name: 'Barnaby',
+      title: 'QUICK SELL SHOP',
+      x: (cx - 3.5) * TILE_SIZE,
+      y: (cy + 1.5) * TILE_SIZE,
+      spriteId: 'npc_merchant',
+      actionId: 'quick_sell',
+      prompt: 'Press [F] or Click to Open Quick Sell Shop',
+      accentColor: '#facc15',
+    },
+  ];
 
   return {
     id: 'NEXUS',
@@ -346,9 +611,290 @@ export function createNexusMap(): GameMap {
     propIndex: buildPropIndex(size, props),
     portalX: (portalTileX + 0.5) * TILE_SIZE,
     portalY: (portalTileY + 0.5) * TILE_SIZE,
+    extraPortals,
+    npcs,
     spawnX: (cx + 0.5) * TILE_SIZE,
     spawnY: (cy + 3.5) * TILE_SIZE,
     fountains,
+    fortresses: [],
+  };
+}
+
+export function createVaultMap(): GameMap {
+  const size = 28;
+  const cx = 14;
+  const cy = 14;
+  const tiles = new Uint8Array(size * size);
+  const biomes = new Uint8Array(size * size);
+  const solid = new Uint8Array(size * size);
+  const explored = new Uint8Array(size * size);
+  explored.fill(1);
+  const props: WorldProp[] = [];
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      biomes[idx] = 0;
+      if (x < 6 || x > 22 || y < 6 || y > 22) {
+        tiles[idx] = TileKind.VOID;
+        solid[idx] = 1;
+      } else if (x === 6 || x === 22 || y === 6 || y === 22) {
+        tiles[idx] = TileKind.NEXUS_BORDER;
+        solid[idx] = 1;
+      } else if (Math.abs(x - cx) <= 2 && y >= 8 && y <= 12) {
+        tiles[idx] = TileKind.NEXUS_DAIS;
+      } else if (Math.abs(x - cx) <= 1 && y >= 11 && y <= 20) {
+        tiles[idx] = TileKind.NEXUS_CARPET;
+      } else {
+        tiles[idx] = TileKind.NEXUS_STONE;
+      }
+    }
+  }
+
+  const vaultChests: [number, number][] = [
+    [9, 9],
+    [9, 12],
+    [9, 15],
+    [19, 9],
+    [19, 12],
+    [19, 15],
+  ];
+  for (const [vx, vy] of vaultChests) {
+    props.push({ x: vx, y: vy, spriteId: 'prop_chest', solid: true, radius: 12 });
+    solid[vy * size + vx] = 1;
+  }
+
+  const braziers: [number, number][] = [
+    [11, 9],
+    [17, 9],
+    [11, 18],
+    [17, 18],
+  ];
+  for (const [bx, by] of braziers) {
+    props.push({ x: bx, y: by, spriteId: 'prop_brazier', solid: true, radius: 11 });
+    solid[by * size + bx] = 1;
+  }
+
+  return {
+    id: 'VAULT',
+    size,
+    tiles,
+    biomes,
+    solid,
+    explored,
+    props,
+    propIndex: buildPropIndex(size, props),
+    portalX: (cx + 0.5) * TILE_SIZE,
+    portalY: 20.5 * TILE_SIZE,
+    extraPortals: [],
+    npcs: [
+      {
+        id: 'npc_vault_keeper',
+        name: 'Keeper Aldric',
+        title: 'VAULT STORAGE',
+        x: (cx + 0.5) * TILE_SIZE,
+        y: 10.5 * TILE_SIZE,
+        spriteId: 'npc_vault',
+        actionId: 'vault',
+        prompt: 'Press [F] or Click to Open Account Vault',
+        accentColor: '#fbbf24',
+      },
+    ],
+    spawnX: (cx + 0.5) * TILE_SIZE,
+    spawnY: 18.5 * TILE_SIZE,
+    fountains: [],
+    fortresses: [],
+  };
+}
+
+export function createAuctionMap(): GameMap {
+  const size = 30;
+  const cx = 15;
+  const tiles = new Uint8Array(size * size);
+  const biomes = new Uint8Array(size * size);
+  const solid = new Uint8Array(size * size);
+  const explored = new Uint8Array(size * size);
+  explored.fill(1);
+  const props: WorldProp[] = [];
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      biomes[idx] = 0;
+      if (x < 5 || x > 25 || y < 6 || y > 24) {
+        tiles[idx] = TileKind.VOID;
+        solid[idx] = 1;
+      } else if (x === 5 || x === 25 || y === 6 || y === 24) {
+        tiles[idx] = TileKind.NEXUS_BORDER;
+        solid[idx] = 1;
+      } else if (Math.abs(x - cx) <= 3 && y >= 8 && y <= 12) {
+        tiles[idx] = TileKind.NEXUS_DAIS;
+      } else if (Math.abs(x - cx) <= 1 && y >= 11 && y <= 21) {
+        tiles[idx] = TileKind.NEXUS_CARPET;
+      } else {
+        tiles[idx] = TileKind.NEXUS_STONE;
+      }
+    }
+  }
+
+  const pillars: [number, number][] = [
+    [10, 10],
+    [20, 10],
+    [10, 15],
+    [20, 15],
+    [10, 20],
+    [20, 20],
+  ];
+  for (const [px, py] of pillars) {
+    props.push({ x: px, y: py, spriteId: 'prop_pillar', solid: true, radius: 12 });
+    solid[py * size + px] = 1;
+  }
+
+  const braziers: [number, number][] = [
+    [12, 9],
+    [18, 9],
+    [13, 19],
+    [17, 19],
+  ];
+  for (const [bx, by] of braziers) {
+    props.push({ x: bx, y: by, spriteId: 'prop_brazier', solid: true, radius: 11 });
+    solid[by * size + bx] = 1;
+  }
+
+  return {
+    id: 'AUCTION',
+    size,
+    tiles,
+    biomes,
+    solid,
+    explored,
+    props,
+    propIndex: buildPropIndex(size, props),
+    portalX: (cx + 0.5) * TILE_SIZE,
+    portalY: 21.5 * TILE_SIZE,
+    extraPortals: [],
+    npcs: [
+      {
+        id: 'npc_auctioneer',
+        name: 'Auctioneer Vance',
+        title: 'AUCTION HOUSE',
+        x: (cx + 0.5) * TILE_SIZE,
+        y: 10.5 * TILE_SIZE,
+        spriteId: 'npc_auctioneer',
+        actionId: 'auction',
+        prompt: 'Press [F] or Click to Open Auction House',
+        accentColor: '#c084fc',
+      },
+    ],
+    spawnX: (cx + 0.5) * TILE_SIZE,
+    spawnY: 19.5 * TILE_SIZE,
+    fountains: [],
+    fortresses: [],
+  };
+}
+
+export function createHousingMap(): GameMap {
+  const size = 30;
+  const cx = 15;
+  const tiles = new Uint8Array(size * size);
+  const biomes = new Uint8Array(size * size);
+  const solid = new Uint8Array(size * size);
+  const explored = new Uint8Array(size * size);
+  explored.fill(1);
+  const props: WorldProp[] = [];
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      biomes[idx] = 0;
+      if (x < 6 || x > 24 || y < 7 || y > 23) {
+        tiles[idx] = TileKind.VOID;
+        solid[idx] = 1;
+      } else if (x === 6 || x === 24 || y === 7 || y === 23) {
+        tiles[idx] = TileKind.TUTORIAL_WALL;
+        solid[idx] = 1;
+      } else if (Math.abs(x - cx) <= 3 && Math.abs(y - 14) <= 2) {
+        tiles[idx] = TileKind.HOUSING_RUG;
+      } else {
+        tiles[idx] = TileKind.HOUSING_WOOD;
+      }
+    }
+  }
+
+  const decor: [number, number, string, boolean][] = [
+    [8, 9, 'prop_brazier', true],
+    [22, 9, 'prop_brazier', true],
+    [8, 21, 'prop_flower', false],
+    [22, 21, 'prop_flower', false],
+    [12, 9, 'prop_banner', true],
+    [18, 9, 'prop_banner', true],
+  ];
+  for (const [dx, dy, spriteId, isSolid] of decor) {
+    props.push({ x: dx, y: dy, spriteId, solid: isSolid, radius: 10 });
+    if (isSolid) solid[dy * size + dx] = 1;
+  }
+
+  return {
+    id: 'HOUSING',
+    size,
+    tiles,
+    biomes,
+    solid,
+    explored,
+    props,
+    propIndex: buildPropIndex(size, props),
+    portalX: (cx + 0.5) * TILE_SIZE,
+    portalY: 20.5 * TILE_SIZE,
+    extraPortals: [],
+    npcs: [
+      {
+        id: 'station_chest',
+        name: 'Small Chest',
+        title: 'STORAGE (4 SLOTS)',
+        x: 10.5 * TILE_SIZE,
+        y: 13.5 * TILE_SIZE,
+        spriteId: 'prop_chest',
+        actionId: 'housing_chest',
+        prompt: 'Press [F] or Click to Open Storage Chest',
+        accentColor: '#fbbf24',
+      },
+      {
+        id: 'station_potion',
+        name: 'Potion Station',
+        title: 'ALCHEMY BENCH',
+        x: (cx + 0.5) * TILE_SIZE,
+        y: 10.5 * TILE_SIZE,
+        spriteId: 'prop_alchemy',
+        actionId: 'potion_station',
+        prompt: 'Press [F] or Click to Use Potion Station',
+        accentColor: '#34d399',
+      },
+      {
+        id: 'station_pet',
+        name: 'Pet Home',
+        title: 'PET SANCTUARY',
+        x: 20.5 * TILE_SIZE,
+        y: 13.5 * TILE_SIZE,
+        spriteId: 'prop_pet_home',
+        actionId: 'pet_home',
+        prompt: 'Press [F] or Click to Visit Pet Home',
+        accentColor: '#f472b6',
+      },
+      {
+        id: 'npc_housing_upgrade',
+        name: 'Architect Bram',
+        title: 'HOUSING UPGRADES',
+        x: 12.5 * TILE_SIZE,
+        y: 19.5 * TILE_SIZE,
+        spriteId: 'npc_architect',
+        actionId: 'housing_upgrade',
+        prompt: 'Press [F] or Click to Speak with Architect Bram',
+        accentColor: '#34d399',
+      },
+    ],
+    spawnX: (cx + 0.5) * TILE_SIZE,
+    spawnY: 18.5 * TILE_SIZE,
+    fountains: [],
     fortresses: [],
   };
 }
@@ -546,26 +1092,142 @@ export function createRealmMap(seed = Math.floor(Math.random() * 100000)): GameM
     }
   }
 
-  // Ensure guaranteed clear Beach spawn point on southern shore
-  for (let sy = Math.floor(cy + maxRadius * 0.93); sy > Math.floor(cy + maxRadius * 0.70); sy--) {
-    const idx = sy * size + spawnTileX;
-    if (tiles[idx] === TileKind.SAND && solid[idx] === 0) {
-      spawnTileY = sy;
-      break;
+  // Spawn Random World Gold Chests and Dungeon Doors across Realm biomes
+  const worldChests: WorldChest[] = [];
+  const dungeonDoors: DungeonDoor[] = [];
+
+  const findOpenBiomeTile = (
+    targetBiome: number,
+    seedOffset: number,
+    minDistFromCenter = 0
+  ): { tx: number; ty: number } | null => {
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const rx = Math.floor(hash2D(attempt, seedOffset, seed + 881) * (size - 24)) + 12;
+      const ry = Math.floor(hash2D(seedOffset, attempt, seed + 911) * (size - 24)) + 12;
+      const idx = ry * size + rx;
+      if (biomes[idx] !== targetBiome || solid[idx] !== 0) continue;
+      if (tiles[idx] === TileKind.WATER || tiles[idx] === TileKind.GODLAND_LAVA) continue;
+      if (Math.hypot(rx - spawnTileX, ry - spawnTileY) < 10) continue;
+      if (minDistFromCenter > 0 && Math.hypot(rx - cx, ry - cy) < minDistFromCenter) continue;
+      const tooCloseToFortress = fortresses.some(
+        (f) => Math.abs(rx - f.cx) <= f.halfSize + 3 && Math.abs(ry - f.cy) <= f.halfSize + 3
+      );
+      if (tooCloseToFortress) continue;
+      return { tx: rx, ty: ry };
+    }
+    return null;
+  };
+
+  const chestBands: { biome: number; zone: ZoneId; count: number; minG: number; maxG: number; label: string }[] = [
+    { biome: 1, zone: 'BEACH', count: 8, minG: 2, maxG: 6, label: 'Washed-Up Chest' },
+    { biome: 2, zone: 'LOWLANDS', count: 10, minG: 6, maxG: 14, label: 'Traveller Strongbox' },
+    { biome: 3, zone: 'HIGHLANDS', count: 10, minG: 14, maxG: 28, label: 'Highland Coffer' },
+    { biome: 4, zone: 'GODLANDS', count: 8, minG: 25, maxG: 52, label: 'Obsidian Treasure Chest' },
+  ];
+
+  let nextChestId = 1;
+  for (const band of chestBands) {
+    for (let i = 0; i < band.count; i++) {
+      const spot = findOpenBiomeTile(band.biome, nextChestId * 17 + i);
+      if (!spot) continue;
+      const wx = (spot.tx + 0.5) * TILE_SIZE;
+      const wy = (spot.ty + 0.5) * TILE_SIZE;
+      if (worldChests.some((c) => Math.hypot(c.x - wx, c.y - wy) < 20 * TILE_SIZE)) continue;
+      worldChests.push({
+        id: nextChestId++,
+        mapId: 'REALM',
+        zone: band.zone,
+        x: wx,
+        y: wy,
+        kind: 'world',
+        minGold: band.minG,
+        maxGold: band.maxG,
+        opened: false,
+        respawnAtMs: 0,
+        label: band.label,
+      });
     }
   }
-  // Clear a 5x5 patch around spawn so player never spawns inside a palm tree
-  for (let oy = -2; oy <= 2; oy++) {
-    for (let ox = -2; ox <= 2; ox++) {
-      const tx = spawnTileX + ox;
-      const ty = spawnTileY + oy;
-      if (tx > 3 && ty > 3 && tx < size - 4 && ty < size - 4) {
-        const idx = ty * size + tx;
-        if (tiles[idx] === TileKind.WATER) {
-          tiles[idx] = TileKind.SAND;
-        }
-        solid[idx] = 0;
-      }
+
+  // Spawn Dungeon Doors frequently around matching Realm zones
+  const doorPlan: { cfg: DungeonConfig; count: number }[] = [
+    { cfg: DUNGEON_CONFIGS.DUNGEON_COVE, count: 6 },
+    { cfg: DUNGEON_CONFIGS.DUNGEON_CRYPT, count: 6 },
+    { cfg: DUNGEON_CONFIGS.DUNGEON_LAIR, count: 5 },
+    { cfg: DUNGEON_CONFIGS.DUNGEON_FORGE, count: 4 },
+    { cfg: DUNGEON_CONFIGS.DUNGEON_SANCTUM, count: 4 },
+  ];
+  let doorSeq = 1;
+  for (const plan of doorPlan) {
+    const targetBiome =
+      plan.cfg.mapId === 'DUNGEON_FORGE' ? 3 : plan.cfg.biomeCode;
+    for (let i = 0; i < plan.count; i++) {
+      const spot = findOpenBiomeTile(targetBiome, 4000 + doorSeq * 29 + i);
+      if (!spot) continue;
+      const wx = (spot.tx + 0.5) * TILE_SIZE;
+      const wy = (spot.ty + 0.5) * TILE_SIZE;
+      if (dungeonDoors.some((d) => Math.hypot(d.x - wx, d.y - wy) < 24 * TILE_SIZE)) continue;
+      dungeonDoors.push({
+        id: `door_${plan.cfg.mapId}_${doorSeq++}`,
+        x: wx,
+        y: wy,
+        dungeonMapId: plan.cfg.mapId,
+        label: plan.cfg.label,
+        biomeZone: plan.cfg.biomeZone,
+        keyItemId: plan.cfg.keyItemId,
+        keyName: plan.cfg.keyName,
+        spriteId: plan.cfg.doorSpriteId,
+        openedUntilMs: 0,
+        recommendedLevel: plan.cfg.recommendedLevel,
+      });
+    }
+  }
+
+  // Spawn gatherable Berry Bushes, Oak Trees, and Ore Veins across Realm biomes
+  const worldNodes: WorldGatherNode[] = [];
+  let nextNodeId = 1;
+  const nodePlan: {
+    biome: number;
+    zone: ZoneId;
+    kind: WorldGatherNode['kind'];
+    spriteId: string;
+    label: string;
+    count: number;
+    seedBase: number;
+  }[] = [
+    { biome: 1, zone: 'BEACH', kind: 'berry_wild', spriteId: 'prop_berry_bush_wild', label: 'Wild Berry Bush', count: 16, seedBase: 5100 },
+    { biome: 2, zone: 'LOWLANDS', kind: 'berry_wild', spriteId: 'prop_berry_bush_wild', label: 'Wild Berry Bush', count: 14, seedBase: 5300 },
+    { biome: 2, zone: 'LOWLANDS', kind: 'berry_sun', spriteId: 'prop_berry_bush_sun', label: 'Sun Berry Bush', count: 12, seedBase: 5500 },
+    { biome: 3, zone: 'HIGHLANDS', kind: 'berry_sun', spriteId: 'prop_berry_bush_sun', label: 'Sun Berry Bush', count: 12, seedBase: 5700 },
+    { biome: 3, zone: 'HIGHLANDS', kind: 'berry_moon', spriteId: 'prop_berry_bush_moon', label: 'Moon Berry Bush', count: 10, seedBase: 5900 },
+    { biome: 4, zone: 'GODLANDS', kind: 'berry_moon', spriteId: 'prop_berry_bush_moon', label: 'Moon Berry Bush', count: 10, seedBase: 6100 },
+    { biome: 2, zone: 'LOWLANDS', kind: 'tree_oak', spriteId: 'prop_oak_tree', label: 'Sturdy Oak Tree', count: 18, seedBase: 6300 },
+    { biome: 3, zone: 'HIGHLANDS', kind: 'tree_oak', spriteId: 'prop_oak_tree', label: 'Ancient Oak Tree', count: 16, seedBase: 6500 },
+    { biome: 1, zone: 'BEACH', kind: 'ore_iron', spriteId: 'prop_iron_vein', label: 'Coastal Iron Vein', count: 10, seedBase: 6700 },
+    { biome: 2, zone: 'LOWLANDS', kind: 'ore_iron', spriteId: 'prop_iron_vein', label: 'Iron Ore Vein', count: 14, seedBase: 6900 },
+    { biome: 3, zone: 'HIGHLANDS', kind: 'ore_arcane', spriteId: 'prop_mithril_vein', label: 'Arcane Ore Vein', count: 12, seedBase: 7100 },
+    { biome: 4, zone: 'GODLANDS', kind: 'ore_arcane', spriteId: 'prop_mithril_vein', label: 'Godlands Crystal Vein', count: 10, seedBase: 7300 },
+  ];
+
+  for (const plan of nodePlan) {
+    for (let i = 0; i < plan.count; i++) {
+      const spot = findOpenBiomeTile(plan.biome, plan.seedBase + i * 23);
+      if (!spot) continue;
+      const wx = (spot.tx + 0.5) * TILE_SIZE;
+      const wy = (spot.ty + 0.5) * TILE_SIZE;
+      if (worldNodes.some((n) => Math.hypot(n.x - wx, n.y - wy) < 6 * TILE_SIZE)) continue;
+      if (worldChests.some((c) => Math.hypot(c.x - wx, c.y - wy) < 3 * TILE_SIZE)) continue;
+      if (dungeonDoors.some((d) => Math.hypot(d.x - wx, d.y - wy) < 3 * TILE_SIZE)) continue;
+      worldNodes.push({
+        id: nextNodeId++,
+        kind: plan.kind,
+        x: wx,
+        y: wy,
+        zone: plan.zone,
+        spriteId: plan.spriteId,
+        label: plan.label,
+        depletedUntilMs: 0,
+      });
     }
   }
 
@@ -580,10 +1242,295 @@ export function createRealmMap(seed = Math.floor(Math.random() * 100000)): GameM
     propIndex: buildPropIndex(size, filteredProps),
     portalX: (spawnTileX + 0.5) * TILE_SIZE,
     portalY: (spawnTileY - 2.0) * TILE_SIZE, // Return-to-Nexus portal near beach spawn too!
+    extraPortals: [],
+    npcs: [],
     spawnX: (spawnTileX + 0.5) * TILE_SIZE,
     spawnY: (spawnTileY + 0.5) * TILE_SIZE,
     fountains: [],
     fortresses,
+    dungeonDoors,
+    worldChests,
+    worldNodes,
+  };
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createDungeonMap(
+  dungeonId: MapId,
+  seed: number = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0
+): GameMap {
+  const cfg = DUNGEON_CONFIGS[dungeonId] ?? DUNGEON_CONFIGS.DUNGEON_COVE;
+  const rng = mulberry32(seed);
+  const size = 112;
+  const tiles = new Uint8Array(size * size);
+  const biomes = new Uint8Array(size * size);
+  const solid = new Uint8Array(size * size);
+  const explored = new Uint8Array(size * size);
+  const props: WorldProp[] = [];
+  const dungeonSpawns: DungeonSpawnPoint[] = [];
+
+  tiles.fill(TileKind.VOID);
+  biomes.fill(cfg.biomeCode);
+  solid.fill(1);
+  explored.fill(0); // Fog of war revealed as players push through each procedural dungeon
+
+  const carveRect = (x0: number, y0: number, x1: number, y1: number, floor: TileKind) => {
+    const lx0 = Math.max(3, Math.min(x0, x1));
+    const lx1 = Math.min(size - 4, Math.max(x0, x1));
+    const ly0 = Math.max(3, Math.min(y0, y1));
+    const ly1 = Math.min(size - 4, Math.max(y0, y1));
+    for (let y = ly0; y <= ly1; y++) {
+      for (let x = lx0; x <= lx1; x++) {
+        tiles[y * size + x] = floor;
+        solid[y * size + x] = 0;
+      }
+    }
+  };
+
+  const carveCorridor = (x0: number, y0: number, x1: number, y1: number, halfWidth = 2) => {
+    const horizFirst = rng() < 0.5;
+    if (horizFirst) {
+      carveRect(x0 - halfWidth, y0 - halfWidth, x1 + halfWidth, y0 + halfWidth, cfg.floorTile);
+      carveRect(x1 - halfWidth, y0 - halfWidth, x1 + halfWidth, y1 + halfWidth, cfg.floorTile);
+    } else {
+      carveRect(x0 - halfWidth, y0 - halfWidth, x0 + halfWidth, y1 + halfWidth, cfg.floorTile);
+      carveRect(x0 - halfWidth, y1 - halfWidth, x1 + halfWidth, y1 + halfWidth, cfg.floorTile);
+    }
+  };
+
+  interface DungeonRoom {
+    cx: number;
+    cy: number;
+    hw: number;
+    hh: number;
+    kind: 'entry' | 'combat' | 'branch' | 'boss';
+  }
+
+  // Build an 8-room randomized main serpentine path + 2 optional side wings (~4-5 min clear)
+  const rooms: DungeonRoom[] = [];
+  const mainCount = 8;
+  const startBottom = rng() < 0.5;
+  let curX = Math.floor(20 + rng() * 72);
+  let curY = startBottom ? size - 14 : 14;
+  const dirY = startBottom ? -1 : 1;
+
+  for (let i = 0; i < mainCount; i++) {
+    const isEntry = i === 0;
+    const isBoss = i === mainCount - 1;
+    const hw = isEntry ? 6 : isBoss ? 12 : Math.floor(7 + rng() * 4);
+    const hh = isEntry ? 5 : isBoss ? 10 : Math.floor(6 + rng() * 4);
+    curX = Math.max(hw + 6, Math.min(size - hw - 6, curX));
+    curY = Math.max(hh + 6, Math.min(size - hh - 6, curY));
+
+    rooms.push({
+      cx: curX,
+      cy: curY,
+      hw,
+      hh,
+      kind: isEntry ? 'entry' : isBoss ? 'boss' : 'combat',
+    });
+
+    if (!isBoss) {
+      // Zig-zag across the dungeon floor while advancing toward the far side
+      const progressStep = Math.floor(11 + rng() * 6) * dirY;
+      const lateralJump = (rng() < 0.5 ? -1 : 1) * Math.floor(18 + rng() * 24);
+      let nextX = curX + lateralJump;
+      if (nextX < 18 || nextX > size - 18) {
+        nextX = curX - lateralJump;
+      }
+      curX = Math.max(18, Math.min(size - 18, nextX));
+      curY = Math.max(16, Math.min(size - 16, curY + progressStep));
+    }
+  }
+
+  // Carve main chambers & winding corridors
+  for (let i = 0; i < rooms.length; i++) {
+    const r = rooms[i];
+    carveRect(r.cx - r.hw, r.cy - r.hh, r.cx + r.hw, r.cy + r.hh, cfg.floorTile);
+    if (i > 0) {
+      const prev = rooms[i - 1];
+      carveCorridor(prev.cx, prev.cy, r.cx, r.cy, 2);
+    }
+  }
+
+  // Add 2 randomized side ambush/treasure alcove rooms branching off middle chambers
+  const branchAnchors = [2, 4];
+  for (const anchorIdx of branchAnchors) {
+    const anchor = rooms[anchorIdx];
+    if (!anchor) continue;
+    const offsetX = (anchor.cx > size / 2 ? -1 : 1) * Math.floor(17 + rng() * 8);
+    const offsetY = Math.floor((rng() - 0.5) * 10);
+    const bx = Math.max(12, Math.min(size - 12, anchor.cx + offsetX));
+    const by = Math.max(12, Math.min(size - 12, anchor.cy + offsetY));
+    const bhw = 6;
+    const bhh = 5;
+    carveRect(bx - bhw, by - bhh, bx + bhw, by + bhh, cfg.floorTile);
+    carveCorridor(anchor.cx, anchor.cy, bx, by, 1);
+    rooms.push({ cx: bx, cy: by, hw: bhw, hh: bhh, kind: 'branch' });
+  }
+
+  // Build perimeter walls around all carved floor tiles
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const idx = y * size + x;
+      if (solid[idx] !== 1) continue;
+      let touchesFloor = false;
+      for (let dy = -1; dy <= 1 && !touchesFloor; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (solid[(y + dy) * size + (x + dx)] === 0) {
+            touchesFloor = true;
+            break;
+          }
+        }
+      }
+      if (touchesFloor) {
+        tiles[idx] = cfg.wallTile;
+      }
+    }
+  }
+
+  const entryRoom = rooms[0];
+  const bossRoom = rooms[mainCount - 1];
+
+  // Carve Boss Altar at the heart of Boss Sanctum
+  for (let oy = -2; oy <= 2; oy++) {
+    for (let ox = -2; ox <= 2; ox++) {
+      const tx = bossRoom.cx + ox;
+      const ty = bossRoom.cy + oy;
+      tiles[ty * size + tx] = cfg.altarTile;
+      solid[ty * size + tx] = 0;
+    }
+  }
+
+  // Place varied interior cover pillars across combat, branch, and boss rooms
+  const usedPropTiles = new Set<string>();
+  const addPillar = (px: number, py: number) => {
+    const key = `${px},${py}`;
+    if (usedPropTiles.has(key)) return;
+    if (px <= 3 || py <= 3 || px >= size - 4 || py >= size - 4) return;
+    if (solid[py * size + px] !== 0) return;
+    usedPropTiles.add(key);
+    props.push({ x: px, y: py, spriteId: cfg.pillarSprite, solid: true, radius: 11 });
+    solid[py * size + px] = 1;
+  };
+
+  for (let i = 1; i < rooms.length; i++) {
+    const r = rooms[i];
+    if (r.kind === 'boss') {
+      const offX = Math.max(4, Math.floor(r.hw * 0.55));
+      const offY = Math.max(4, Math.floor(r.hh * 0.55));
+      addPillar(r.cx - offX, r.cy - offY);
+      addPillar(r.cx + offX, r.cy - offY);
+      addPillar(r.cx - offX, r.cy + offY);
+      addPillar(r.cx + offX, r.cy + offY);
+    } else {
+      const pattern = Math.floor(rng() * 3);
+      if (pattern === 0) {
+        addPillar(r.cx - Math.max(3, r.hw - 3), r.cy - Math.max(2, r.hh - 3));
+        addPillar(r.cx + Math.max(3, r.hw - 3), r.cy - Math.max(2, r.hh - 3));
+        addPillar(r.cx - Math.max(3, r.hw - 3), r.cy + Math.max(2, r.hh - 3));
+        addPillar(r.cx + Math.max(3, r.hw - 3), r.cy + Math.max(2, r.hh - 3));
+      } else if (pattern === 1) {
+        addPillar(r.cx - 3, r.cy);
+        addPillar(r.cx + 3, r.cy);
+      } else {
+        addPillar(r.cx, r.cy - 2);
+        addPillar(r.cx, r.cy + 2);
+      }
+    }
+  }
+
+  // Populate dense mob packs inside every combat/branch chamber (for ~4-5 min clear)
+  rooms.forEach((r, roomIdx) => {
+    if (r.kind === 'entry') return;
+    if (r.kind === 'boss') {
+      // 4 Elite Sanctum Guards around Boss Sanctum + the Boss in the center
+      const guardOffsets: [number, number][] = [
+        [-6, -4],
+        [6, -4],
+        [-6, 4],
+        [6, 4],
+      ];
+      for (const [gx, gy] of guardOffsets) {
+        const sx = Math.max(4, Math.min(size - 5, r.cx + gx));
+        const sy = Math.max(4, Math.min(size - 5, r.cy + gy));
+        if (solid[sy * size + sx] === 0) {
+          dungeonSpawns.push({
+            roomIndex: roomIdx,
+            x: (sx + 0.5) * TILE_SIZE,
+            y: (sy + 0.5) * TILE_SIZE,
+            isBoss: false,
+          });
+        }
+      }
+      dungeonSpawns.push({
+        roomIndex: roomIdx,
+        x: (r.cx + 0.5) * TILE_SIZE,
+        y: (r.cy + 0.5) * TILE_SIZE,
+        isBoss: true,
+      });
+      return;
+    }
+
+    const packSize = r.kind === 'branch' ? 5 : 6 + Math.floor(rng() * 3);
+    let spawned = 0;
+    let tries = 0;
+    while (spawned < packSize && tries < 40) {
+      tries++;
+      const ox = Math.floor((rng() * 2 - 1) * (r.hw - 2));
+      const oy = Math.floor((rng() * 2 - 1) * (r.hh - 2));
+      const tx = r.cx + ox;
+      const ty = r.cy + oy;
+      if (solid[ty * size + tx] !== 0) continue;
+      dungeonSpawns.push({
+        roomIndex: roomIdx,
+        x: (tx + 0.5) * TILE_SIZE,
+        y: (ty + 0.5) * TILE_SIZE,
+        isBoss: false,
+      });
+      spawned++;
+    }
+  });
+
+  // Static Boss Chest positioned just north (or behind center) on the Boss Altar
+  const bossChestTx = bossRoom.cx;
+  const bossChestTy = Math.max(4, bossRoom.cy - 3);
+  solid[bossChestTy * size + bossChestTx] = 0;
+  tiles[bossChestTy * size + bossChestTx] = cfg.altarTile;
+
+  return {
+    id: cfg.mapId,
+    size,
+    tiles,
+    biomes,
+    solid,
+    explored,
+    props,
+    propIndex: buildPropIndex(size, props),
+    portalX: (entryRoom.cx + 0.5) * TILE_SIZE,
+    portalY: (entryRoom.cy + (startBottom ? 2 : -2) + 0.5) * TILE_SIZE, // Exit portal at entrance
+    extraPortals: [],
+    npcs: [],
+    spawnX: (entryRoom.cx + 0.5) * TILE_SIZE,
+    spawnY: (entryRoom.cy + 0.5) * TILE_SIZE,
+    fountains: [],
+    fortresses: [],
+    bossChestTile: {
+      x: (bossChestTx + 0.5) * TILE_SIZE,
+      y: (bossChestTy + 0.5) * TILE_SIZE,
+    },
+    seed,
+    dungeonSpawns,
   };
 }
 
@@ -627,6 +1574,10 @@ export function getTileColor(kind: TileKind, tx: number, ty: number): string {
       return '#451223';
     case TileKind.FORTRESS_ALTAR:
       return '#7f1d1d';
+    case TileKind.HOUSING_WOOD:
+      return (tx + ty) % 2 === 0 ? '#784828' : '#6d4022';
+    case TileKind.HOUSING_RUG:
+      return v === 0 ? '#991b1b' : '#b91c1c';
     default:
       return '#111827';
   }
@@ -641,6 +1592,8 @@ export function getMinimapBiomeColor(kind: TileKind, biome: number): string {
   if (kind === TileKind.FORTRESS_ALTAR) return '#facc15';
   if (kind === TileKind.FORTRESS_FLOOR) return '#4c1d95';
   if (kind === TileKind.NEXUS_DAIS) return '#eab308';
+  if (kind === TileKind.HOUSING_WOOD) return '#854d27';
+  if (kind === TileKind.HOUSING_RUG) return '#b91c1c';
   switch (biome) {
     case 0:
       return kind === TileKind.NEXUS_CARPET ? '#9333ea' : '#cbd5e1';

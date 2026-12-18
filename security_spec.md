@@ -1,28 +1,21 @@
 # Security Specification — Realm of Pixelmancers
 
 ## 1. Domain & Collections
-- `/users/{userId}` (`UserProfile`): Private player account document holding `uid`, `email`, `bestFame`, `lastUsername`, `createdAt`, `updatedAt`.
+- `/users/{userId}` (`UserProfile`): Private player account document holding `uid`, `email`, `bestFame`, `lastUsername`, `gold`, `vaultSlotsUnlocked` (locked at 6 starter slots), `vaultItems` (size 10), `housingTier` (locked at 1), `housingChest` (size 4), `createdAt`, `updatedAt`.
 - `/users/{userId}/characters/{characterId}` (`CharacterRecord`): Player's active saved characters (up to 6 slots). Permadeath deletes the character document.
+- `/auctions/{auctionId}` (`AuctionListing`): Shared Auction House listings with strict state transitions (`active` -> `sold` / `cancelled` / `expired`), immutable listing metadata, and action-gated updates.
+- `/auctionRefunds/{refundId}` (`AuctionRefund`): Atomic outbid refund vouchers validated via `get()` and `getAfter()` against the target `/auctions/{auctionId}` document.
+- `/rooms/{roomId}` (`RoomPresence`): Single shared WebRTC PeerJS presence document (`rooms/nexus`) containing `{ players: [{ peerId, uid, username, zone, updatedAt }], updatedAt }`.
 
 ## 2. Core Invariants
 1. **Strict Ownership / PII Isolation**: Only `request.auth.uid == userId` may `get`, `create`, `update`, or `delete` their `/users/{userId}` profile or `/users/{userId}/characters/{characterId}`. No `allow list` on `/users` to prevent user enumeration/PII scraping.
-2. **Scoped List on Characters**: `allow list` on `/users/{userId}/characters/{characterId}` enforces both `isOwner(userId)` and `resource.data.ownerId == request.auth.uid`.
-3. **Immutable Ownership & Timestamps**: `uid`, `ownerId`, and `createdAt` cannot be modified after creation. `createdAt == request.time` on create; `updatedAt == request.time` on both create and update.
-4. **Strict Schema & Bounds Enforcement**:
-   - All IDs pass `isValidId(id)` (`^[a-zA-Z0-9_-]+$`, `1..64` chars).
-   - `username` / `lastUsername` bounded `1..16` chars.
-   - `classId` and `highestZone` restricted to explicit enum lists.
-   - `level` in `1..20`; `hpPotions` & `mpPotions` in `0..6`; `inventoryIds` list of size `8`.
-   - Every `create` verifies `keys().hasAll(...)` and `keys().hasOnly(...)`; every `update` validates `affectedKeys().hasOnly(...)` AND calls `isValid[Entity](incoming())`.
-5. **Default Deny**: Root `match /{document=**}` explicitly denies all unmatched paths.
-
-## 3. Dirty Dozen Security Test Matrix
-- Unauthenticated read/write on `/users/{uid}` or `/users/{uid}/characters/{cid}` -> DENY
-- Cross-user `get` / `list` / `write` / `delete` -> DENY
-- `list` on `/users` -> DENY
-- Shadow/ghost field injection on create or update -> DENY
-- Forged `uid` or `ownerId` mismatch -> DENY
-- Mutation of immutable `createdAt`, `uid`, or `ownerId` -> DENY
-- Client-forged `createdAt` / `updatedAt` timestamp != `request.time` -> DENY
-- Invalid `classId` / `highestZone` / out-of-range `level` (`21`) / oversized string (>1MB) -> DENY
-- Invalid `characterId` containing path traversal or invalid chars -> DENY
+2. **Paywall / Upgrade Gate Enforcement**: `vaultSlotsUnlocked` must initialize at `6` and cannot be raised by client writes (`== existing().vaultSlotsUnlocked`). `housingTier` must initialize at `1` and cannot be raised by client writes (`== existing().housingTier`).
+3. **Scoped List on Auctions & Refunds**:
+   - `allow list` on `/auctions` strictly requires `resource.data.status == 'active' || resource.data.sellerId == request.auth.uid || resource.data.highestBidderId == request.auth.uid`.
+   - `allow list` on `/auctionRefunds` strictly requires `resource.data.recipientId == request.auth.uid`.
+4. **Atomic Escrow & Anti-Self-Deal**:
+   - Sellers cannot bid on or buy out their own auctions (`existing().sellerId != request.auth.uid`).
+   - Creating an `/auctionRefunds` document strictly requires `get()` on the prior auction state (`highestBidderId == recipientId && currentBid == amount`) and `getAfter()` on the post-transaction auction state (`highestBidderId == request.auth.uid && currentBid > priorBid`).
+5. **Immutable Ownership & Timestamps**: `uid`, `ownerId`, `sellerId`, `createdAt`, and `expiresAt` cannot be modified after creation. `createdAt == request.time` on create; `updatedAt == request.time` on both create and update.
+6. **PeerJS Signaling Room Scoping**: Authenticated players may `get`, `create`, and `update` only `/rooms/nexus` (`allow list, delete: if false`) with strict schema/size bounds (`players.size() <= 60`) and `updatedAt == request.time`.
+7. **Default Deny**: Root `match /{document=**}` explicitly denies all unmatched paths.

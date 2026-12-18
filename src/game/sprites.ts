@@ -766,6 +766,228 @@ export function getSpriteBank(): SpriteBank {
     { C: '#64748b', c: '#e2e8f0', K: '#0f172a' }
   );
 
+  // === DUNGEON ENEMIES & BOSSES (16x16) ===
+  reg(
+    'enemy_cove_deckhand',
+    [
+      '................',
+      '....RRRRRRRR....',
+      '...RrrrrrrrrR...',
+      '....SSSSSSSS....',
+      '....SKKSSKKS....',
+      '....SSSSSSSS....',
+      '...BBBBBBBBBB...',
+      '..MBBWWBBWWBBM..',
+      '..MBBBBBBBBBBM..',
+      '....BBBBBBBB....',
+      '....KK....KK....',
+      '....KK....KK....',
+      '...DDD....DDD...',
+      '................',
+      '................',
+      '................',
+    ],
+    { R: '#0f766e', r: '#2dd4bf', S: '#f1c27d', K: '#0f172a', B: '#1e293b', W: '#e2e8f0', M: '#94a3b8', D: '#78350f' }
+  );
+  reg(
+    'enemy_cove_captain',
+    [
+      '....KKKKKKKK....',
+      '..KKYYYYYYYYKK..',
+      '.KYYRRRRRRRRYYK.',
+      '....SSSSSSSS....',
+      '....SKKSSYYS....',
+      '....SWWWWWWS....',
+      '...RRRRRRRRRR...',
+      '..MRRYYYYYYRRM..',
+      '..MRRRRRRRRRRM..',
+      '....RRRRRRRR....',
+      '....KK....KK....',
+      '....KK....KK....',
+      '...YYY....YYY...',
+      '................',
+      '................',
+      '................',
+    ],
+    { K: '#0f172a', Y: '#facc15', R: '#991b1b', S: '#f1c27d', W: '#e2e8f0', M: '#cbd5e1' }
+  );
+  reg(
+    'enemy_crypt_skeleton',
+    [
+      '................',
+      '....WWWWWWWW....',
+      '...WwwwwwwwwW...',
+      '...WwKKwwKKwW...',
+      '...WwwwwwwwwW...',
+      '....WWwKKwWW....',
+      '.....WWWWWW.....',
+      '...PPWwwwwWPP...',
+      '..MPPWwwwwWPPM..',
+      '.....WWWWWW.....',
+      '....WW....WW....',
+      '....WW....WW....',
+      '...KKK....KKK...',
+      '................',
+      '................',
+      '................',
+    ],
+    { W: '#cbd5e1', w: '#f8fafc', K: '#0f172a', P: '#475569', M: '#38bdf8' }
+  );
+  reg(
+    'enemy_crypt_lich',
+    [
+      '...YY......YY...',
+      '..YYYYYYYYYYYY..',
+      '...PPPPPPPPPP...',
+      '...PWWWWWWWWP...',
+      '...PWCCWWCCWP...',
+      '...PWWWWWWWWP...',
+      '..PPPPPPPPPPPP..',
+      '.CPpPPYYYYPPpPC.',
+      '.CPPPPPPPPPPPPC.',
+      '...PPPPPPPPPP...',
+      '...PPP....PPP...',
+      '...PPP....PPP...',
+      '..CCCC....CCCC..',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#facc15', P: '#4c1d95', p: '#a855f7', W: '#e2e8f0', C: '#22d3ee' }
+  );
+  reg(
+    'enemy_lair_spider',
+    [
+      '................',
+      '..K..........K..',
+      '.K.K..GGGG..K.K.',
+      'K..KGggggggGK..K',
+      '...GggRggRggG...',
+      '..KGggggggggGK..',
+      '.K.KGggggggGK.K.',
+      'K...GGGGGGGG...K',
+      '..K..GggggG..K..',
+      '.K....GGGG....K.',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { K: '#1e1b4b', G: '#14532d', g: '#22c55e', R: '#ef4444' }
+  );
+  reg(
+    'enemy_lair_broodmother',
+    [
+      '.K............K.',
+      'K.K..PPPPPP..K.K',
+      '.K.KPppppppPK.K.',
+      '..K.PpRRpRRpP.K.',
+      '...KPpppppppPK..',
+      '..KPpGGGGGGpPPK.',
+      '.K.PPGGGGGGPP.K.',
+      'K..KPppppppPK..K',
+      '..K..PPPPPP..K..',
+      '.K....GGGG....K.',
+      '.K............K.',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { K: '#09090b', P: '#581c87', p: '#a855f7', R: '#f43f5e', G: '#4ade80' }
+  );
+  reg(
+    'enemy_forge_golem',
+    [
+      '....SSSSSSSS....',
+      '...SssssssssS...',
+      '..SssOOssOOssS..',
+      '..SssssssssssS..',
+      '.SSSSSSSSSSSSSS.',
+      '.SSssOOOOOOssSS.',
+      '.SSssORRRROssSS.',
+      '..SssOOOOOOssS..',
+      '..SSSSSSSSSSSS..',
+      '...SSSS..SSSS...',
+      '...SSSS..SSSS...',
+      '..OOOOO..OOOOO..',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { S: '#334155', s: '#64748b', O: '#f97316', R: '#dc2626' }
+  );
+  reg(
+    'enemy_forge_colossus',
+    [
+      '..OO........OO..',
+      '..OYYYYYYYYYYO..',
+      '.SSRRRRRRRRRRSS.',
+      '.SSRYYRRRRYYRSS.',
+      'SSSRRRRRRRRRRSSS',
+      'SSROOOOOOOOOORSS',
+      'SSROOYYYYYYOORSS',
+      '.SSROOOOOOOORSS.',
+      '..SSSSSSSSSSSS..',
+      '...SSSS..SSSS...',
+      '..RRRRR..RRRRR..',
+      '..OOOOO..OOOOO..',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { O: '#f97316', Y: '#fef08a', S: '#1e293b', R: '#dc2626' }
+  );
+  reg(
+    'enemy_sanctum_acolyte',
+    [
+      '................',
+      '.....BBBBBB.....',
+      '....BbbbbbbB....',
+      '....BCCCCCCB....',
+      '....BCKKCKCB....',
+      '....BCCCCCCB....',
+      '...PPPPPPPPPP...',
+      '..CPpCCCCCCpPC..',
+      '..CPPPPPPPPPPC..',
+      '....PPPPPPPP....',
+      '....PP....PP....',
+      '...CCC....CCC...',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { B: '#1e1b4b', b: '#4338ca', C: '#38bdf8', K: '#09090b', P: '#312e81', p: '#a855f7' }
+  );
+  reg(
+    'enemy_sanctum_archon',
+    [
+      '..YY..WWWW..YY..',
+      '..YCCCCCCCCCCY..',
+      '...CPPPPPPPPC...',
+      '..CCPWWCCWWPPC..',
+      '..CCPPPPPPPPCC..',
+      '.WPPPPYYYYPPPPW.',
+      '.WPPPYWWWWYPPPW.',
+      '..PPPPYYYYPPPP..',
+      '...PPPPPPPPPP...',
+      '...PPP....PPP...',
+      '..CCCC....CCCC..',
+      '..YYYY....YYYY..',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#facc15', W: '#ffffff', C: '#22d3ee', P: '#581c87' }
+  );
+
   // Training Dummy
   reg(
     'enemy_dummy',
@@ -1211,7 +1433,8 @@ export function getSpriteBank(): SpriteBank {
   reg('bag_brown', bagGrid, { B: '#78350f', b: '#b45309', R: '#f59e0b' });
   reg('bag_purple', bagGrid, { B: '#581c87', b: '#9333ea', R: '#facc15' });
   reg('bag_blue', bagGrid, { B: '#1e3a8a', b: '#2563eb', R: '#38bdf8' });
-  reg('bag_white', bagGrid, { B: '#cbd5e1', b: '#f8fafc', R: '#0ea5e9' });
+  reg('bag_crimson', bagGrid, { B: '#7f1d1d', b: '#dc2626', R: '#facc15' });
+  reg('bag_gold', bagGrid, { B: '#a16207', b: '#facc15', R: '#ffffff' });
 
   // === ITEM ICONS (12x12) ===
   const staffGrid = [
@@ -1233,7 +1456,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_staff_t2', staffGrid, { T: '#1e40af', G: '#0284c7', g: '#bae6fd' });
   reg('item_staff_t3', staffGrid, { T: '#581c87', G: '#d946ef', g: '#fae8ff' });
   reg('item_staff_t4', staffGrid, { T: '#be123c', G: '#fb7185', g: '#fef08a' });
-  reg('item_staff_ut', staffGrid, { T: '#eab308', G: '#22d3ee', g: '#ffffff' });
+  reg('item_staff_t5', staffGrid, { T: '#0369a1', G: '#38bdf8', g: '#e0f2fe' });
+  reg('item_staff_t6', staffGrid, { T: '#581c87', G: '#a855f7', g: '#f3e8ff' });
+  reg('item_staff_t7', staffGrid, { T: '#9a3412', G: '#fb923c', g: '#ffedd5' });
+  reg('item_staff_t8', staffGrid, { T: '#86198f', G: '#e879f9', g: '#ffffff' });
+  reg('item_staff_r', staffGrid, { T: '#065f46', G: '#34d399', g: '#d1fae5' });
+  reg('item_staff_ur', staffGrid, { T: '#eab308', G: '#22d3ee', g: '#ffffff' });
+  reg('item_staff_mr', staffGrid, { T: '#9d174d', G: '#f472b6', g: '#ffffff' });
+  reg('item_staff_g', staffGrid, { T: '#ca8a04', G: '#fef08a', g: '#ffffff' });
 
   const spellGrid = [
     '............',
@@ -1254,7 +1484,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_spell_t2', spellGrid, { S: '#075985', P: '#0284c7', p: '#7dd3fc', W: '#f0f9ff' });
   reg('item_spell_t3', spellGrid, { S: '#6b21a8', P: '#9333ea', p: '#d8b4fe', W: '#faf5ff' });
   reg('item_spell_t4', spellGrid, { S: '#9f1239', P: '#f43f5e', p: '#fda4af', W: '#fef08a' });
-  reg('item_spell_ut', spellGrid, { S: '#155e75', P: '#06b6d4', p: '#a5f3fc', W: '#facc15' });
+  reg('item_spell_t5', spellGrid, { S: '#0369a1', P: '#0284c7', p: '#7dd3fc', W: '#e0f2fe' });
+  reg('item_spell_t6', spellGrid, { S: '#581c87', P: '#9333ea', p: '#d8b4fe', W: '#f3e8ff' });
+  reg('item_spell_t7', spellGrid, { S: '#9a3412', P: '#ea580c', p: '#fdba74', W: '#fef08a' });
+  reg('item_spell_t8', spellGrid, { S: '#86198f', P: '#d946ef', p: '#f5d0fe', W: '#ffffff' });
+  reg('item_spell_r', spellGrid, { S: '#065f46', P: '#10b981', p: '#6ee7b7', W: '#ecfdf5' });
+  reg('item_spell_ur', spellGrid, { S: '#155e75', P: '#06b6d4', p: '#a5f3fc', W: '#facc15' });
+  reg('item_spell_mr', spellGrid, { S: '#9d174d', P: '#ec4899', p: '#fbcfe8', W: '#ffffff' });
+  reg('item_spell_g', spellGrid, { S: '#a16207', P: '#facc15', p: '#fef08a', W: '#ffffff' });
 
   const robeGrid = [
     '............',
@@ -1275,7 +1512,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_robe_t2', robeGrid, { R: '#7e22ce', B: '#e879f9' });
   reg('item_robe_t3', robeGrid, { R: '#312e81', B: '#facc15' });
   reg('item_robe_t4', robeGrid, { R: '#881337', B: '#fda4af' });
-  reg('item_robe_ut', robeGrid, { R: '#18181b', B: '#dc2626' });
+  reg('item_robe_t5', robeGrid, { R: '#0369a1', B: '#7dd3fc' });
+  reg('item_robe_t6', robeGrid, { R: '#581c87', B: '#c084fc' });
+  reg('item_robe_t7', robeGrid, { R: '#9a3412', B: '#fdba74' });
+  reg('item_robe_t8', robeGrid, { R: '#701a75', B: '#f0abfc' });
+  reg('item_robe_r', robeGrid, { R: '#065f46', B: '#34d399' });
+  reg('item_robe_ur', robeGrid, { R: '#18181b', B: '#dc2626' });
+  reg('item_robe_mr', robeGrid, { R: '#831843', B: '#f472b6' });
+  reg('item_robe_g', robeGrid, { R: '#a16207', B: '#fef9c3' });
 
   // Bows
   const bowGrid = [
@@ -1297,7 +1541,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_bow_t2', bowGrid, { B: '#15803d', W: '#e5e7eb', S: '#22d3ee' });
   reg('item_bow_t3', bowGrid, { B: '#047857', W: '#fef08a', S: '#a3e635' });
   reg('item_bow_t4', bowGrid, { B: '#9f1239', W: '#fde047', S: '#fb7185' });
-  reg('item_bow_ut', bowGrid, { B: '#7f1d1d', W: '#fca5a5', S: '#facc15' });
+  reg('item_bow_t5', bowGrid, { B: '#0369a1', W: '#e0f2fe', S: '#38bdf8' });
+  reg('item_bow_t6', bowGrid, { B: '#581c87', W: '#f3e8ff', S: '#a855f7' });
+  reg('item_bow_t7', bowGrid, { B: '#9a3412', W: '#ffedd5', S: '#fb923c' });
+  reg('item_bow_t8', bowGrid, { B: '#86198f', W: '#fae8ff', S: '#e879f9' });
+  reg('item_bow_r', bowGrid, { B: '#065f46', W: '#d1fae5', S: '#34d399' });
+  reg('item_bow_ur', bowGrid, { B: '#7f1d1d', W: '#fca5a5', S: '#facc15' });
+  reg('item_bow_mr', bowGrid, { B: '#9d174d', W: '#fce7f3', S: '#f472b6' });
+  reg('item_bow_g', bowGrid, { B: '#a16207', W: '#ffffff', S: '#fef08a' });
 
   // Swords
   const swordGrid = [
@@ -1319,7 +1570,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_sword_t2', swordGrid, { B: '#38bdf8', G: '#1e3a8a', T: '#475569' });
   reg('item_sword_t3', swordGrid, { B: '#f97316', G: '#facc15', T: '#7f1d1d' });
   reg('item_sword_t4', swordGrid, { B: '#fb7185', G: '#fef08a', T: '#881337' });
-  reg('item_sword_ut', swordGrid, { B: '#ef4444', G: '#18181b', T: '#facc15' });
+  reg('item_sword_t5', swordGrid, { B: '#38bdf8', G: '#bae6fd', T: '#0369a1' });
+  reg('item_sword_t6', swordGrid, { B: '#c084fc', G: '#f3e8ff', T: '#581c87' });
+  reg('item_sword_t7', swordGrid, { B: '#fb923c', G: '#fef08a', T: '#9a3412' });
+  reg('item_sword_t8', swordGrid, { B: '#e879f9', G: '#ffffff', T: '#86198f' });
+  reg('item_sword_r', swordGrid, { B: '#34d399', G: '#d1fae5', T: '#065f46' });
+  reg('item_sword_ur', swordGrid, { B: '#ef4444', G: '#18181b', T: '#facc15' });
+  reg('item_sword_mr', swordGrid, { B: '#f472b6', G: '#ffffff', T: '#9d174d' });
+  reg('item_sword_g', swordGrid, { B: '#fef08a', G: '#ffffff', T: '#a16207' });
 
   // Wands
   const wandGrid = [
@@ -1341,7 +1599,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_wand_t2', wandGrid, { T: '#1e40af', G: '#38bdf8' });
   reg('item_wand_t3', wandGrid, { T: '#e2e8f0', G: '#facc15' });
   reg('item_wand_t4', wandGrid, { T: '#881337', G: '#fda4af' });
-  reg('item_wand_ut', wandGrid, { T: '#312e81', G: '#c084fc' });
+  reg('item_wand_t5', wandGrid, { T: '#0369a1', G: '#38bdf8' });
+  reg('item_wand_t6', wandGrid, { T: '#581c87', G: '#a855f7' });
+  reg('item_wand_t7', wandGrid, { T: '#9a3412', G: '#fb923c' });
+  reg('item_wand_t8', wandGrid, { T: '#86198f', G: '#e879f9' });
+  reg('item_wand_r', wandGrid, { T: '#065f46', G: '#34d399' });
+  reg('item_wand_ur', wandGrid, { T: '#312e81', G: '#c084fc' });
+  reg('item_wand_mr', wandGrid, { T: '#9d174d', G: '#f472b6' });
+  reg('item_wand_g', wandGrid, { T: '#a16207', G: '#fef08a' });
 
   // Daggers
   const daggerGrid = [
@@ -1363,7 +1628,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_dagger_t2', daggerGrid, { B: '#4ade80', G: '#166534', T: '#1f2937' });
   reg('item_dagger_t3', daggerGrid, { B: '#e879f9', G: '#581c87', T: '#111827' });
   reg('item_dagger_t4', daggerGrid, { B: '#fb7185', G: '#fef08a', T: '#4c0519' });
-  reg('item_dagger_ut', daggerGrid, { B: '#22d3ee', G: '#facc15', T: '#0f172a' });
+  reg('item_dagger_t5', daggerGrid, { B: '#38bdf8', G: '#0284c7', T: '#0c4a6e' });
+  reg('item_dagger_t6', daggerGrid, { B: '#c084fc', G: '#7e22ce', T: '#3b0764' });
+  reg('item_dagger_t7', daggerGrid, { B: '#fb923c', G: '#ea580c', T: '#7c2d12' });
+  reg('item_dagger_t8', daggerGrid, { B: '#e879f9', G: '#a21caf', T: '#4a044e' });
+  reg('item_dagger_r', daggerGrid, { B: '#34d399', G: '#059669', T: '#064e3b' });
+  reg('item_dagger_ur', daggerGrid, { B: '#22d3ee', G: '#facc15', T: '#0f172a' });
+  reg('item_dagger_mr', daggerGrid, { B: '#f472b6', G: '#ffffff', T: '#831843' });
+  reg('item_dagger_g', daggerGrid, { B: '#fef08a', G: '#ffffff', T: '#a16207' });
 
   // Quivers
   const quiverGrid = [
@@ -1385,7 +1657,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_quiver_t2', quiverGrid, { Q: '#ca8a04', q: '#facc15', W: '#fef3c7', Y: '#f97316' });
   reg('item_quiver_t3', quiverGrid, { Q: '#166534', q: '#22c55e', W: '#f8fafc', Y: '#a3e635' });
   reg('item_quiver_t4', quiverGrid, { Q: '#881337', q: '#f43f5e', W: '#fef08a', Y: '#fda4af' });
-  reg('item_quiver_ut', quiverGrid, { Q: '#1e3a8a', q: '#38bdf8', W: '#facc15', Y: '#ffffff' });
+  reg('item_quiver_t5', quiverGrid, { Q: '#0369a1', q: '#0284c7', W: '#e0f2fe', Y: '#38bdf8' });
+  reg('item_quiver_t6', quiverGrid, { Q: '#581c87', q: '#9333ea', W: '#f3e8ff', Y: '#c084fc' });
+  reg('item_quiver_t7', quiverGrid, { Q: '#9a3412', q: '#ea580c', W: '#fef08a', Y: '#fb923c' });
+  reg('item_quiver_t8', quiverGrid, { Q: '#86198f', q: '#d946ef', W: '#ffffff', Y: '#f0abfc' });
+  reg('item_quiver_r', quiverGrid, { Q: '#065f46', q: '#10b981', W: '#ecfdf5', Y: '#34d399' });
+  reg('item_quiver_ur', quiverGrid, { Q: '#1e3a8a', q: '#38bdf8', W: '#facc15', Y: '#ffffff' });
+  reg('item_quiver_mr', quiverGrid, { Q: '#9d174d', q: '#ec4899', W: '#ffffff', Y: '#f9a8d4' });
+  reg('item_quiver_g', quiverGrid, { Q: '#a16207', q: '#eab308', W: '#ffffff', Y: '#fef08a' });
 
   // Shields
   const shieldGrid = [
@@ -1407,7 +1686,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_shield_t2', shieldGrid, { S: '#1e40af', m: '#38bdf8', Y: '#e0f2fe' });
   reg('item_shield_t3', shieldGrid, { S: '#ca8a04', m: '#facc15', Y: '#ffffff' });
   reg('item_shield_t4', shieldGrid, { S: '#881337', m: '#fb7185', Y: '#fef08a' });
-  reg('item_shield_ut', shieldGrid, { S: '#7f1d1d', m: '#18181b', Y: '#ef4444' });
+  reg('item_shield_t5', shieldGrid, { S: '#0369a1', m: '#38bdf8', Y: '#e0f2fe' });
+  reg('item_shield_t6', shieldGrid, { S: '#581c87', m: '#a855f7', Y: '#f3e8ff' });
+  reg('item_shield_t7', shieldGrid, { S: '#9a3412', m: '#fb923c', Y: '#fef08a' });
+  reg('item_shield_t8', shieldGrid, { S: '#86198f', m: '#e879f9', Y: '#ffffff' });
+  reg('item_shield_r', shieldGrid, { S: '#065f46', m: '#34d399', Y: '#d1fae5' });
+  reg('item_shield_ur', shieldGrid, { S: '#7f1d1d', m: '#18181b', Y: '#ef4444' });
+  reg('item_shield_mr', shieldGrid, { S: '#9d174d', m: '#f472b6', Y: '#ffffff' });
+  reg('item_shield_g', shieldGrid, { S: '#a16207', m: '#fef08a', Y: '#ffffff' });
 
   // Tomes
   const tomeGrid = [
@@ -1429,7 +1715,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_tome_t2', tomeGrid, { C: '#0284c7', c: '#38bdf8', W: '#f0f9ff', Y: '#facc15' });
   reg('item_tome_t3', tomeGrid, { C: '#7e22ce', c: '#c084fc', W: '#faf5ff', Y: '#facc15' });
   reg('item_tome_t4', tomeGrid, { C: '#9f1239', c: '#fb7185', W: '#fff1f2', Y: '#fef08a' });
-  reg('item_tome_ut', tomeGrid, { C: '#e2e8f0', c: '#ffffff', W: '#fef08a', Y: '#38bdf8' });
+  reg('item_tome_t5', tomeGrid, { C: '#0369a1', c: '#38bdf8', W: '#f0f9ff', Y: '#bae6fd' });
+  reg('item_tome_t6', tomeGrid, { C: '#581c87', c: '#a855f7', W: '#faf5ff', Y: '#e9d5ff' });
+  reg('item_tome_t7', tomeGrid, { C: '#9a3412', c: '#fb923c', W: '#fff7ed', Y: '#facc15' });
+  reg('item_tome_t8', tomeGrid, { C: '#86198f', c: '#e879f9', W: '#fdf4ff', Y: '#ffffff' });
+  reg('item_tome_r', tomeGrid, { C: '#065f46', c: '#34d399', W: '#ecfdf5', Y: '#a7f3d0' });
+  reg('item_tome_ur', tomeGrid, { C: '#e2e8f0', c: '#ffffff', W: '#fef08a', Y: '#38bdf8' });
+  reg('item_tome_mr', tomeGrid, { C: '#9d174d', c: '#f472b6', W: '#fdf2f8', Y: '#ffffff' });
+  reg('item_tome_g', tomeGrid, { C: '#a16207', c: '#facc15', W: '#ffffff', Y: '#fef08a' });
 
   // Cloaks
   const cloakGrid = [
@@ -1451,7 +1744,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_cloak_t2', cloakGrid, { C: '#581c87', c: '#9333ea', R: '#e879f9' });
   reg('item_cloak_t3', cloakGrid, { C: '#1e3a8a', c: '#3b82f6', R: '#38bdf8' });
   reg('item_cloak_t4', cloakGrid, { C: '#881337', c: '#f43f5e', R: '#fef08a' });
-  reg('item_cloak_ut', cloakGrid, { C: '#0f172a', c: '#22d3ee', R: '#facc15' });
+  reg('item_cloak_t5', cloakGrid, { C: '#0369a1', c: '#38bdf8', R: '#e0f2fe' });
+  reg('item_cloak_t6', cloakGrid, { C: '#581c87', c: '#a855f7', R: '#f3e8ff' });
+  reg('item_cloak_t7', cloakGrid, { C: '#9a3412', c: '#fb923c', R: '#facc15' });
+  reg('item_cloak_t8', cloakGrid, { C: '#86198f', c: '#e879f9', R: '#ffffff' });
+  reg('item_cloak_r', cloakGrid, { C: '#065f46', c: '#34d399', R: '#d1fae5' });
+  reg('item_cloak_ur', cloakGrid, { C: '#0f172a', c: '#22d3ee', R: '#facc15' });
+  reg('item_cloak_mr', cloakGrid, { C: '#9d174d', c: '#f472b6', R: '#ffffff' });
+  reg('item_cloak_g', cloakGrid, { C: '#a16207', c: '#fef08a', R: '#ffffff' });
 
   // Skulls
   const skullGrid = [
@@ -1473,7 +1773,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_skull_t2', skullGrid, { W: '#38bdf8', w: '#bae6fd', E: '#22d3ee', K: '#0f172a' });
   reg('item_skull_t3', skullGrid, { W: '#fb7185', w: '#ffe4e6', E: '#ef4444', K: '#0f172a' });
   reg('item_skull_t4', skullGrid, { W: '#fda4af', w: '#fff1f2', E: '#facc15', K: '#0f172a' });
-  reg('item_skull_ut', skullGrid, { W: '#facc15', w: '#fef08a', E: '#a855f7', K: '#0f172a' });
+  reg('item_skull_t5', skullGrid, { W: '#38bdf8', w: '#e0f2fe', E: '#0284c7', K: '#0f172a' });
+  reg('item_skull_t6', skullGrid, { W: '#c084fc', w: '#f3e8ff', E: '#9333ea', K: '#0f172a' });
+  reg('item_skull_t7', skullGrid, { W: '#fb923c', w: '#ffedd5', E: '#ea580c', K: '#0f172a' });
+  reg('item_skull_t8', skullGrid, { W: '#e879f9', w: '#fdf4ff', E: '#c026d3', K: '#0f172a' });
+  reg('item_skull_r', skullGrid, { W: '#34d399', w: '#d1fae5', E: '#059669', K: '#0f172a' });
+  reg('item_skull_ur', skullGrid, { W: '#facc15', w: '#fef08a', E: '#a855f7', K: '#0f172a' });
+  reg('item_skull_mr', skullGrid, { W: '#f472b6', w: '#fdf2f8', E: '#db2777', K: '#0f172a' });
+  reg('item_skull_g', skullGrid, { W: '#fef08a', w: '#ffffff', E: '#f59e0b', K: '#0f172a' });
 
   // Leather Armor (Archer / Rogue) — fitted sleeveless tunic with belt & split coat
   const leatherGrid = [
@@ -1495,7 +1802,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_leather_t2', leatherGrid, { R: '#92400e', B: '#facc15' });
   reg('item_leather_t3', leatherGrid, { R: '#15803d', B: '#4ade80' });
   reg('item_leather_t4', leatherGrid, { R: '#9f1239', B: '#fb7185' });
-  reg('item_leather_ut', leatherGrid, { R: '#0284c7', B: '#f472b6' });
+  reg('item_leather_t5', leatherGrid, { R: '#0369a1', B: '#38bdf8' });
+  reg('item_leather_t6', leatherGrid, { R: '#581c87', B: '#c084fc' });
+  reg('item_leather_t7', leatherGrid, { R: '#9a3412', B: '#fb923c' });
+  reg('item_leather_t8', leatherGrid, { R: '#86198f', B: '#e879f9' });
+  reg('item_leather_r', leatherGrid, { R: '#065f46', B: '#34d399' });
+  reg('item_leather_ur', leatherGrid, { R: '#0284c7', B: '#f472b6' });
+  reg('item_leather_mr', leatherGrid, { R: '#9d174d', B: '#f9a8d4' });
+  reg('item_leather_g', leatherGrid, { R: '#a16207', B: '#fef08a' });
 
   // Heavy Armor (Knight) — broad shoulder pauldrons, armored chestplate & tassets
   const heavyGrid = [
@@ -1517,7 +1831,14 @@ export function getSpriteBank(): SpriteBank {
   reg('item_heavy_t2', heavyGrid, { R: '#991b1b', B: '#facc15' });
   reg('item_heavy_t3', heavyGrid, { R: '#334155', B: '#38bdf8' });
   reg('item_heavy_t4', heavyGrid, { R: '#881337', B: '#fda4af' });
-  reg('item_heavy_ut', heavyGrid, { R: '#ca8a04', B: '#fef08a' });
+  reg('item_heavy_t5', heavyGrid, { R: '#0369a1', B: '#7dd3fc' });
+  reg('item_heavy_t6', heavyGrid, { R: '#581c87', B: '#d8b4fe' });
+  reg('item_heavy_t7', heavyGrid, { R: '#9a3412', B: '#fdba74' });
+  reg('item_heavy_t8', heavyGrid, { R: '#86198f', B: '#f5d0fe' });
+  reg('item_heavy_r', heavyGrid, { R: '#065f46', B: '#6ee7b7' });
+  reg('item_heavy_ur', heavyGrid, { R: '#ca8a04', B: '#fef08a' });
+  reg('item_heavy_mr', heavyGrid, { R: '#9d174d', B: '#fbcfe8' });
+  reg('item_heavy_g', heavyGrid, { R: '#facc15', B: '#ffffff' });
 
   const ringGrid = [
     '............',
@@ -1538,7 +1859,42 @@ export function getSpriteBank(): SpriteBank {
   reg('item_ring_t3', ringGrid, { B: '#facc15', G: '#16a34a', g: '#86efac' });
   reg('item_ring_t3_att', ringGrid, { B: '#facc15', G: '#9333ea', g: '#e9d5ff' });
   reg('item_ring_t4', ringGrid, { B: '#facc15', G: '#f43f5e', g: '#fecdd3' });
-  reg('item_ring_ut', ringGrid, { B: '#22d3ee', G: '#facc15', g: '#ffffff' });
+  reg('item_ring_t5', ringGrid, { B: '#94a3b8', G: '#0284c7', g: '#bae6fd' });
+  reg('item_ring_t6', ringGrid, { B: '#cbd5e1', G: '#9333ea', g: '#e9d5ff' });
+  reg('item_ring_t7', ringGrid, { B: '#facc15', G: '#ea580c', g: '#fed7aa' });
+  reg('item_ring_t8', ringGrid, { B: '#facc15', G: '#d946ef', g: '#fae8ff' });
+  reg('item_ring_r', ringGrid, { B: '#a7f3d0', G: '#10b981', g: '#ecfdf5' });
+  reg('item_ring_ur', ringGrid, { B: '#22d3ee', G: '#facc15', g: '#ffffff' });
+  reg('item_ring_mr', ringGrid, { B: '#f9a8d4', G: '#ec4899', g: '#ffffff' });
+  reg('item_ring_g', ringGrid, { B: '#ffffff', G: '#facc15', g: '#fef08a' });
+
+  // Necklaces (Universal Slot)
+  const neckGrid = [
+    '............',
+    '...CC..CC...',
+    '..C......C..',
+    '..C......C..',
+    '...C....C...',
+    '....C..C....',
+    '....GGGG....',
+    '...GGggGG...',
+    '...GGggGG...',
+    '....GGGG....',
+    '.....GG.....',
+    '............',
+  ];
+  reg('item_neck_t1', neckGrid, { C: '#cbd5e1', G: '#64748b', g: '#e2e8f0' });
+  reg('item_neck_t2', neckGrid, { C: '#94a3b8', G: '#16a34a', g: '#86efac' });
+  reg('item_neck_t3', neckGrid, { C: '#facc15', G: '#f59e0b', g: '#fef08a' });
+  reg('item_neck_t4', neckGrid, { C: '#facc15', G: '#e11d48', g: '#fecdd3' });
+  reg('item_neck_t5', neckGrid, { C: '#bae6fd', G: '#0284c7', g: '#e0f2fe' });
+  reg('item_neck_t6', neckGrid, { C: '#e9d5ff', G: '#9333ea', g: '#f3e8ff' });
+  reg('item_neck_t7', neckGrid, { C: '#facc15', G: '#ea580c', g: '#ffedd5' });
+  reg('item_neck_t8', neckGrid, { C: '#f5d0fe', G: '#d946ef', g: '#ffffff' });
+  reg('item_neck_r', neckGrid, { C: '#a7f3d0', G: '#10b981', g: '#ffffff' });
+  reg('item_neck_ur', neckGrid, { C: '#22d3ee', G: '#f43f5e', g: '#fef08a' });
+  reg('item_neck_mr', neckGrid, { C: '#fbcfe8', G: '#ec4899', g: '#ffffff' });
+  reg('item_neck_g', neckGrid, { C: '#ffffff', G: '#facc15', g: '#fef08a' });
 
   const potGrid = [
     '............',
@@ -1560,6 +1916,564 @@ export function getSpriteBank(): SpriteBank {
   reg('item_stat_def', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#334155', W: '#94a3b8' });
   reg('item_stat_spd', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#16a34a', W: '#bbf7d0' });
   reg('item_stat_dex', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#f97316', W: '#ffedd5' });
+
+  const greaterPotGrid = [
+    '............',
+    '....YYYY....',
+    '....BBBB....',
+    '...BppppB...',
+    '..BppppppB..',
+    '..BppWWppB..',
+    '..BppppppB..',
+    '..BppppppB..',
+    '...BBBBBB...',
+    '....YYYY....',
+    '............',
+    '............',
+  ];
+  reg('item_greater_hp_pot', greaterPotGrid, { Y: '#facc15', B: '#f8fafc', p: '#dc2626', W: '#fee2e2' });
+  reg('item_greater_mp_pot', greaterPotGrid, { Y: '#facc15', B: '#f8fafc', p: '#2563eb', W: '#dbeafe' });
+  reg('item_elixir_renewal', greaterPotGrid, { Y: '#facc15', B: '#f8fafc', p: '#a855f7', W: '#fae8ff' });
+
+  // Colored Nexus Portals (Vault = Amber/Gold, Auction = Violet, Housing = Emerald)
+  const portalGrid0 = [
+    '.....CCCCCC.....',
+    '...CCbbbbbbCC...',
+    '..CbbccccccbbC..',
+    '.CbccWWWWWWccbC.',
+    '.CbcWWccccWWcbC.',
+    '.CbcWcWWWWcWcbC.',
+    '.CbcWcWWWWcWcbC.',
+    '.CbcWWccccWWcbC.',
+    '.CbccWWWWWWccbC.',
+    '..CbbccccccbbC..',
+    '...CCbbbbbbCC...',
+    '....CCCCCCCC....',
+    '.....SSSSSS.....',
+    '................',
+    '................',
+    '................',
+  ];
+  const portalGrid1 = [
+    '.....CCCCCC.....',
+    '...CCccccccCC...',
+    '..CccbbbbbbccC..',
+    '.CcbccWWWWccbCC.',
+    '.CcWWccccccWWcC.',
+    '.CcWcWWWWWWcWcC.',
+    '.CcWcWWWWWWcWcC.',
+    '.CcWWccccccWWcC.',
+    '.CcbccWWWWccbCC.',
+    '..CccbbbbbbccC..',
+    '...CCccccccCC...',
+    '....CCCCCCCC....',
+    '.....SSSSSS.....',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('prop_portal_vault_0', portalGrid0, { C: '#b45309', b: '#f59e0b', c: '#fbbf24', W: '#fef3c7', S: '#475569' });
+  reg('prop_portal_vault_1', portalGrid1, { C: '#b45309', b: '#fbbf24', c: '#fde047', W: '#ffffff', S: '#475569' });
+  reg('prop_portal_auction_0', portalGrid0, { C: '#6b21a8', b: '#9333ea', c: '#c084fc', W: '#f3e8ff', S: '#475569' });
+  reg('prop_portal_auction_1', portalGrid1, { C: '#6b21a8', b: '#a855f7', c: '#e879f9', W: '#ffffff', S: '#475569' });
+  reg('prop_portal_housing_0', portalGrid0, { C: '#047857', b: '#10b981', c: '#34d399', W: '#d1fae5', S: '#475569' });
+  reg('prop_portal_housing_1', portalGrid1, { C: '#047857', b: '#34d399', c: '#6ee7b7', W: '#ffffff', S: '#475569' });
+
+  // NPCs (Merchant, Vault Keeper, Auctioneer)
+  const npcMerchantGrid = [
+    '................',
+    '.....YYYYYY.....',
+    '....YyyyyyyY....',
+    '....SSSSSSSS....',
+    '....SFFKKFFS....',
+    '....SFFFFFFS....',
+    '...GGGGGGGGGG...',
+    '..GggYYYYYYggG..',
+    '..GggGggggGggG..',
+    '..GggGGGGGGggG..',
+    '..K..GGGGGG..K..',
+    '.....GG..GG.....',
+    '.....BB..BB.....',
+    '....KKK..KKK....',
+    '................',
+    '................',
+  ];
+  reg('npc_merchant', npcMerchantGrid, {
+    Y: '#ca8a04',
+    y: '#facc15',
+    S: '#f1c27d',
+    F: '#ffdbac',
+    K: '#0f172a',
+    G: '#15803d',
+    g: '#22c55e',
+    B: '#78350f',
+  });
+
+  reg('npc_vault', npcMerchantGrid, {
+    Y: '#94a3b8',
+    y: '#f8fafc',
+    S: '#f1c27d',
+    F: '#ffdbac',
+    K: '#0f172a',
+    G: '#b45309',
+    g: '#f59e0b',
+    B: '#475569',
+  });
+
+  reg('npc_auctioneer', npcMerchantGrid, {
+    Y: '#facc15',
+    y: '#fef08a',
+    S: '#f1c27d',
+    F: '#ffdbac',
+    K: '#0f172a',
+    G: '#6b21a8',
+    g: '#a855f7',
+    B: '#334155',
+  });
+
+  reg('npc_architect', npcMerchantGrid, {
+    Y: '#34d399',
+    y: '#a7f3d0',
+    S: '#f1c27d',
+    F: '#ffdbac',
+    K: '#0f172a',
+    G: '#065f46',
+    g: '#10b981',
+    B: '#78350f',
+  });
+
+  // Chest (Vault & Housing Storage)
+  reg(
+    'prop_chest',
+    [
+      '................',
+      '................',
+      '...YYYYYYYYYY...',
+      '..YBBBBBBBBBBY..',
+      '..YbbbbbbbbbbY..',
+      '..YYYYYYYYYYYY..',
+      '..YbbYYWWYYbbY..',
+      '..YbbYYKKYYbbY..',
+      '..YbbbbbbbbbbY..',
+      '..YBBBBBBBBBBY..',
+      '...YYYYYYYYYY...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#facc15', B: '#78350f', b: '#b45309', W: '#fef08a', K: '#0f172a' }
+  );
+
+  // Market Stall / Crate
+  reg(
+    'prop_stall',
+    [
+      '................',
+      '..RRRRWWWWWRRR..',
+      '.RRRRRWWWWWRRRR.',
+      '..BBBBBBBBBBBB..',
+      '..B..........B..',
+      '..B..YY..GG..B..',
+      '..BBBBBBBBBBBB..',
+      '..BbbbbbbbbbbB..',
+      '..BbbBbbbbBbbB..',
+      '..BbbbbbbbbbbB..',
+      '..BBBBBBBBBBBB..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { R: '#dc2626', W: '#f8fafc', B: '#78350f', b: '#b45309', Y: '#facc15', G: '#22c55e' }
+  );
+
+  // Pet Home (Cozy Sanctuary Kennel)
+  reg(
+    'prop_pet_home',
+    [
+      '................',
+      '......RRRR......',
+      '....RRRRRRRR....',
+      '..RRRRRRRRRRRR..',
+      '.RRBBBBBBBBBBBR.',
+      '..BBBBBBBBBBBB..',
+      '..BbbKKKKKKbbB..',
+      '..BbbKKKKKKbbB..',
+      '..BbbKKYYKKbbB..',
+      '..BbbKKKKKKbbB..',
+      '..GGGGGGGGGGGG..',
+      '..GggggggggggG..',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { R: '#dc2626', B: '#92400e', b: '#d97706', K: '#1e293b', Y: '#facc15', G: '#15803d', g: '#4ade80' }
+  );
+
+  // Potion Station (Alchemy Bench & Cauldron)
+  reg(
+    'prop_alchemy',
+    [
+      '................',
+      '....RR....BB....',
+      '....RR....BB....',
+      '..WWWWWWWWWWWW..',
+      '..WppppppppppW..',
+      '...SSSSSSSSSS...',
+      '...SccccccccS...',
+      '..SScGGGGGGcSS..',
+      '..SScGggggGcSS..',
+      '...SSccccccSS...',
+      '....SSSSSSSS....',
+      '.....OO..OO.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    {
+      R: '#ef4444',
+      B: '#3b82f6',
+      W: '#92400e',
+      p: '#b45309',
+      S: '#475569',
+      c: '#64748b',
+      G: '#10b981',
+      g: '#6ee7b7',
+      O: '#f97316',
+    }
+  );
+
+  // === DUNGEON & RAID KEYS (12x12) ===
+  const keyGrid = [
+    '............',
+    '...GGGG.....',
+    '..GggggG....',
+    '..Gg..gG....',
+    '..GggggG....',
+    '...GGGGG....',
+    '.....GG.....',
+    '.....GG.....',
+    '.....GGGG...',
+    '.....GG.....',
+    '.....GGG....',
+    '............',
+  ];
+  reg('item_key_cove', keyGrid, { G: '#0f766e', g: '#5eead4' });
+  reg('item_key_crypt', keyGrid, { G: '#581c87', g: '#d8b4fe' });
+  reg('item_key_lair', keyGrid, { G: '#15803d', g: '#86efac' });
+  reg('item_key_forge', keyGrid, { G: '#c2410c', g: '#fdba74' });
+  reg('item_key_sanctum', keyGrid, { G: '#1d4ed8', g: '#7dd3fc' });
+  reg('item_raid_key_citadel', keyGrid, { G: '#b91c1c', g: '#fef08a' });
+  reg('item_raid_key_abyss', keyGrid, { G: '#0e7490', g: '#fef08a' });
+  reg('item_raid_key_pantheon', keyGrid, { G: '#ca8a04', g: '#ffffff' });
+
+  // === WORLD & BOSS CHESTS (16x16) ===
+  const worldChestGrid = [
+    '................',
+    '................',
+    '...YYYYYYYYYY...',
+    '..YBBBBBBBBBBY..',
+    '..YbbbbbbbbbbY..',
+    '..YYYYYYYYYYYY..',
+    '..YbbYYWWYYbbY..',
+    '..YbbYYKKYYbbY..',
+    '..YbbbbbbbbbbY..',
+    '..YBBBBBBBBBBY..',
+    '...YYYYYYYYYY...',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('prop_world_chest', worldChestGrid, { Y: '#eab308', B: '#78350f', b: '#d97706', W: '#fef08a', K: '#0f172a' });
+  reg('prop_world_chest_open', worldChestGrid, { Y: '#64748b', B: '#334155', b: '#475569', W: '#94a3b8', K: '#09090b' });
+  reg('prop_boss_chest', worldChestGrid, { Y: '#fef08a', B: '#a16207', b: '#facc15', W: '#ffffff', K: '#7c2d12' });
+  reg('prop_boss_chest_open', worldChestGrid, { Y: '#94a3b8', B: '#475569', b: '#64748b', W: '#cbd5e1', K: '#0f172a' });
+
+  // === DUNGEON DOORS (16x16) ===
+  const doorGrid = [
+    '...SSSSSSSSSS...',
+    '..SSDDDDDDDDSS..',
+    '.SSDddddddddDSS.',
+    '.SDdGGGGGGGGdDS.',
+    '.SDdGddddddGdDS.',
+    '.SDdGdKKKKdGdDS.',
+    '.SDdGdKYYKdGdDS.',
+    '.SDdGdKKKKdGdDS.',
+    '.SDdGddddddGdDS.',
+    '.SDdGGGGGGGGdDS.',
+    '.SDddddddddddDS.',
+    '.SDddddddddddDS.',
+    '.SSSSSSSSSSSSSS.',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('door_cove', doorGrid, { S: '#475569', D: '#0f766e', d: '#14b8a6', G: '#99f6e4', K: '#0f172a', Y: '#facc15' });
+  reg('door_crypt', doorGrid, { S: '#334155', D: '#4c1d95', d: '#7e22ce', G: '#c084fc', K: '#09090b', Y: '#38bdf8' });
+  reg('door_lair', doorGrid, { S: '#3f6212', D: '#14532d', d: '#16a34a', G: '#86efac', K: '#09090b', Y: '#facc15' });
+  reg('door_forge', doorGrid, { S: '#292524', D: '#9a3412', d: '#ea580c', G: '#fb923c', K: '#09090b', Y: '#fef08a' });
+  reg('door_sanctum', doorGrid, { S: '#1e293b', D: '#1e3a8a', d: '#3b82f6', G: '#7dd3fc', K: '#09090b', Y: '#fef08a' });
+
+  // === GATHERABLE WORLD NODES (16x16) ===
+  const berryBushGrid = [
+    '................',
+    '....GGGGGGGG....',
+    '..GGggBGGggBGG..',
+    '.GGgGGgGGgGGgGG.',
+    '.GBggGGGGGGggBG.',
+    '.GGgBBGGgGGgBGG.',
+    '.GGgGGgBGGGggGG.',
+    '..GGgGGGGgGGgG..',
+    '...GGGGGGGGGG...',
+    '.....BBBBBB.....',
+    '......BBBB......',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('prop_berry_bush_wild', berryBushGrid, { G: '#15803d', g: '#4ade80', B: '#ef4444' });
+  reg('prop_berry_bush_sun', berryBushGrid, { G: '#166534', g: '#86efac', B: '#facc15' });
+  reg('prop_berry_bush_moon', berryBushGrid, { G: '#1e3a8a', g: '#38bdf8', B: '#e879f9' });
+
+  reg(
+    'prop_oak_tree',
+    [
+      '....GGGGGGGG....',
+      '..GGGggggggGGG..',
+      '.GGgGGGGGGGGgGG.',
+      '.GGgGggGGggGgGG.',
+      'GGgGGGGGGGGGGgGG',
+      'GGggGGGGGGGGggGG',
+      '.GGGGGGGGGGGGGG.',
+      '..GGGGGGGGGGGG..',
+      '.....TTTTTT.....',
+      '.....TttttT.....',
+      '.....TttttT.....',
+      '.....TttttT.....',
+      '....TTttttTT....',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#14532d', g: '#22c55e', T: '#78350f', t: '#b45309' }
+  );
+
+  const oreVeinGrid = [
+    '................',
+    '................',
+    '.....RRRRRR.....',
+    '...RRRrrrrRRR...',
+    '..RRrOOrrOOrrR..',
+    '.RRrOOrrrrrOOrR.',
+    '.RRrrrrOOrrrrRR.',
+    '.RRRRrOOrrrrRRR.',
+    '..RRRRRRRRRRRR..',
+    '...SSSSSSSSSS...',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('prop_iron_vein', oreVeinGrid, { R: '#475569', r: '#64748b', O: '#e2e8f0', S: '#334155' });
+  reg('prop_mithril_vein', oreVeinGrid, { R: '#312e81', r: '#4338ca', O: '#38bdf8', S: '#1e1b4b' });
+
+  // === MATERIALS & BERRIES ICONS (12x12) ===
+  reg(
+    'mat_timber',
+    [
+      '............',
+      '..BBBBBBBB..',
+      '.BbbbbbbbbB.',
+      '.BbbWWWWbbB.',
+      '..BBBBBBBB..',
+      '..BbbbbbbB..',
+      '..BbbbbbbB..',
+      '..BBBBBBBB..',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { B: '#78350f', b: '#b45309', W: '#fbbf24' }
+  );
+  reg(
+    'mat_stone',
+    [
+      '............',
+      '....SSSS....',
+      '..SSssssSS..',
+      '.SSssWWssSS.',
+      '.SsssssssSS.',
+      '..SSssssSS..',
+      '...SSSSSS...',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { S: '#475569', s: '#94a3b8', W: '#e2e8f0' }
+  );
+  reg(
+    'mat_iron_ore',
+    [
+      '............',
+      '...RRRRRR...',
+      '..RrOOOrRR..',
+      '.RRrOOrOOrR.',
+      '.RRRrrrOORR.',
+      '..RRRRRRRR..',
+      '...RRRRRR...',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { R: '#334155', r: '#64748b', O: '#f1f5f9' }
+  );
+  reg(
+    'mat_arcane_dust',
+    [
+      '............',
+      '.....WW.....',
+      '....PppP....',
+      '...PppppP...',
+      '..PppWWppP..',
+      '..PPPPPPPP..',
+      '...PPPPPP...',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { P: '#7e22ce', p: '#c084fc', W: '#f5d0fe' }
+  );
+  reg(
+    'mat_boss_core',
+    [
+      '............',
+      '....GGGG....',
+      '..GGrrrrGG..',
+      '.GrrWWWWrrG.',
+      '.GrWWrrWWrG.',
+      '.GrrWWWWrrG.',
+      '..GGrrrrGG..',
+      '....GGGG....',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { G: '#facc15', r: '#ef4444', W: '#ffffff' }
+  );
+
+  const berryIconGrid = [
+    '............',
+    '.....GG.....',
+    '....GggG....',
+    '...BBBBBB...',
+    '..BbbbbbbB..',
+    '..BbWWbbbB..',
+    '..BbbbbbbB..',
+    '...BBBBBB...',
+    '....BBBB....',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('mat_wild_berry', berryIconGrid, { G: '#15803d', g: '#4ade80', B: '#b91c1c', b: '#ef4444', W: '#fecaca' });
+  reg('mat_sun_berry', berryIconGrid, { G: '#15803d', g: '#4ade80', B: '#ca8a04', b: '#facc15', W: '#fef08a' });
+  reg('mat_moon_berry', berryIconGrid, { G: '#312e81', g: '#818cf8', B: '#a21caf', b: '#e879f9', W: '#fdf4ff' });
+
+  reg(
+    'mat_oak_plank',
+    [
+      '............',
+      '.BBBBBBBBBB.',
+      '.BbbbbbbbbB.',
+      '.BBBBBBBBBB.',
+      '.BbbbbbbbbB.',
+      '.BBBBBBBBBB.',
+      '.BbbbbbbbbB.',
+      '.BBBBBBBBBB.',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { B: '#713f12', b: '#d97706' }
+  );
+  reg(
+    'mat_iron_ingot',
+    [
+      '............',
+      '...SSSSSS...',
+      '..SssssssS..',
+      '.SSsWWWWsSS.',
+      '.SssssssssS.',
+      '.SSSSSSSSSS.',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { S: '#475569', s: '#cbd5e1', W: '#ffffff' }
+  );
+  reg(
+    'mat_enchant_scroll',
+    [
+      '............',
+      '..YYYYYYYY..',
+      '..YPPPPPPY..',
+      '..YPWWWWPY..',
+      '..YPPPPPPY..',
+      '..YPWPPWPY..',
+      '..YYYYYYYY..',
+      '............',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+    { Y: '#eab308', P: '#9333ea', W: '#f3e8ff' }
+  );
+
+  // === GIANT BOSS HAZARD PROJECTILES (16x16) ===
+  const giantOrbGrid = [
+    '....OOOOOOOO....',
+    '..OOooooooooOO..',
+    '.OOooYYYYYYooOO.',
+    '.OoYYWWWWWWYYoO.',
+    'OOoYWWWWWWWWYoOO',
+    'OoYWWWWWWWWWWYoO',
+    'OoYWWWWWWWWWWYoO',
+    'OOoYWWWWWWWWYoOO',
+    '.OoYYWWWWWWYYoO.',
+    '.OOooYYYYYYooOO.',
+    '..OOooooooooOO..',
+    '....OOOOOOOO....',
+    '................',
+    '................',
+    '................',
+    '................',
+  ];
+  reg('proj_giant_fireball', giantOrbGrid, { O: '#991b1b', o: '#ef4444', Y: '#fb923c', W: '#fef08a' });
+  reg('proj_giant_poison', giantOrbGrid, { O: '#14532d', o: '#16a34a', Y: '#4ade80', W: '#d9f99d' });
 
   cachedBank = { canvases, dataUrls };
   return cachedBank;

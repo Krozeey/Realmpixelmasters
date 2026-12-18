@@ -170,7 +170,7 @@ export const CLASS_LIST: ClassDefinition[] = [
 
 export function canClassEquip(classId: ClassId, item: ItemDefinition): boolean {
   const cls = CLASSES[classId];
-  if (item.category === 'ring') return true;
+  if (item.category === 'ring' || item.category === 'neck') return true;
   if (item.category === 'weapon') return !item.weaponKind || item.weaponKind === cls.weaponKind;
   if (item.category === 'armor') return !item.armorKind || item.armorKind === cls.armorKind;
   if (item.category === 'ability') return !item.abilityKind || item.abilityKind === cls.abilityKind;

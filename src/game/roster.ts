@@ -28,6 +28,7 @@ export function createCharacterRecord(
       weapon: cls.starterWeaponId,
       ability: cls.starterAbilityId,
       armor: cls.starterArmorId,
+      neck: null,
       ring: null,
     },
     inventoryIds: new Array(8).fill(null),
