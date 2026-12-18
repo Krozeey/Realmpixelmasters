@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player account profile and best fame record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user ID of the account owner."
+        },
+        "email": {
+          "type": "string",
+          "description": "Account email address."
+        },
+        "bestFame": {
+          "type": "number",
+          "description": "Highest fame score achieved across all characters."
+        },
+        "lastUsername": {
+          "type": "string",
+          "description": "Most recently chosen in-game character name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was last updated."
+        }
+      },
+      "required": ["uid", "email", "bestFame", "lastUsername", "createdAt", "updatedAt"]
+    },
+    "CharacterRecord": {
+      "title": "CharacterRecord",
+      "description": "A saved permadeath hero slot belonging to a player (max 6 slots per user).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "username": { "type": "string" },
+        "classId": {
+          "type": "string",
+          "enum": ["wizard", "archer", "knight", "priest", "rogue", "necromancer"]
+        },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "totalXp": { "type": "number" },
+        "fame": { "type": "number" },
+        "kills": { "type": "number" },
+        "godKills": { "type": "number" },
+        "highestZone": {
+          "type": "string",
+          "enum": ["TUTORIAL", "NEXUS", "BEACH", "LOWLANDS", "HIGHLANDS", "GODLANDS"]
+        },
+        "timeAlive": { "type": "number" },
+        "tutorialCleared": { "type": "boolean" },
+        "baseStats": {
+          "type": "object",
+          "properties": {
+            "maxHp": { "type": "number" },
+            "maxMp": { "type": "number" },
+            "att": { "type": "number" },
+            "def": { "type": "number" },
+            "spd": { "type": "number" },
+            "dex": { "type": "number" },
+            "vit": { "type": "number" },
+            "wis": { "type": "number" }
+          },
+          "required": ["maxHp", "maxMp", "att", "def", "spd", "dex", "vit", "wis"]
+        },
+        "equipmentIds": {
+          "type": "object",
+          "properties": {
+            "weapon": { "type": ["string", "null"] },
+            "ability": { "type": ["string", "null"] },
+            "armor": { "type": ["string", "null"] },
+            "ring": { "type": ["string", "null"] }
+          },
+          "required": ["weapon", "ability", "armor", "ring"]
+        },
+        "inventoryIds": {
+          "type": "array",
+          "items": { "type": ["string", "null"] }
+        },
+        "hpPotions": { "type": "number" },
+        "mpPotions": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "username",
+        "classId",
+        "level",
+        "xp",
+        "totalXp",
+        "fame",
+        "kills",
+        "godKills",
+        "highestZone",
+        "timeAlive",
+        "tutorialCleared",
+        "baseStats",
+        "equipmentIds",
+        "inventoryIds",
+        "hpPotions",
+        "mpPotions",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player account profile indexed by Firebase Auth UID."
+    },
+    "/users/{userId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterRecord" },
+      "description": "Player's saved character slots (permadeath deletes document)."
+    }
+  }
+}

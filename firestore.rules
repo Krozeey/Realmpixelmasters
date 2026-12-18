@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny everything outside explicitly matched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidClass(classId) {
+      return classId in ['wizard', 'archer', 'knight', 'priest', 'rogue', 'necromancer'];
+    }
+
+    function isValidZone(zoneId) {
+      return zoneId in ['TUTORIAL', 'NEXUS', 'BEACH', 'LOWLANDS', 'HIGHLANDS', 'GODLANDS'];
+    }
+
+    function isValidStatValue(val, maxVal) {
+      return val is int && val >= 0 && val <= maxVal;
+    }
+
+    function isValidStats(stats) {
+      return stats is map &&
+        stats.keys().hasAll(['maxHp', 'maxMp', 'att', 'def', 'spd', 'dex', 'vit', 'wis']) &&
+        stats.keys().hasOnly(['maxHp', 'maxMp', 'att', 'def', 'spd', 'dex', 'vit', 'wis']) &&
+        isValidStatValue(stats.maxHp, 5000) &&
+        isValidStatValue(stats.maxMp, 5000) &&
+        isValidStatValue(stats.att, 500) &&
+        isValidStatValue(stats.def, 500) &&
+        isValidStatValue(stats.spd, 500) &&
+        isValidStatValue(stats.dex, 500) &&
+        isValidStatValue(stats.vit, 500) &&
+        isValidStatValue(stats.wis, 500);
+    }
+
+    function isValidItemRef(itemId) {
+      return itemId == null || (itemId is string && itemId.size() >= 1 && itemId.size() <= 48);
+    }
+
+    function isValidEquipment(eq) {
+      return eq is map &&
+        eq.keys().hasAll(['weapon', 'ability', 'armor', 'ring']) &&
+        eq.keys().hasOnly(['weapon', 'ability', 'armor', 'ring']) &&
+        isValidItemRef(eq.weapon) &&
+        isValidItemRef(eq.ability) &&
+        isValidItemRef(eq.armor) &&
+        isValidItemRef(eq.ring);
+    }
+
+    function isValidInventory(inv) {
+      return inv is list &&
+        inv.size() == 8 &&
+        isValidItemRef(inv[0]) &&
+        isValidItemRef(inv[1]) &&
+        isValidItemRef(inv[2]) &&
+        isValidItemRef(inv[3]) &&
+        isValidItemRef(inv[4]) &&
+        isValidItemRef(inv[5]) &&
+        isValidItemRef(inv[6]) &&
+        isValidItemRef(inv[7]);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.uid is string &&
+        data.uid == userId &&
+        data.email is string &&
+        data.email.size() <= 254 &&
+        data.bestFame is int &&
+        data.bestFame >= 0 &&
+        data.bestFame <= 100000000 &&
+        data.lastUsername is string &&
+        data.lastUsername.size() >= 1 &&
+        data.lastUsername.size() <= 16 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCharacterRecord(data, userId, characterId) {
+      return data.id is string &&
+        data.id == characterId &&
+        isValidId(data.id) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 16 &&
+        isValidClass(data.classId) &&
+        data.level is int &&
+        data.level >= 1 &&
+        data.level <= 20 &&
+        data.xp is int &&
+        data.xp >= 0 &&
+        data.xp <= 10000000 &&
+        data.totalXp is int &&
+        data.totalXp >= 0 &&
+        data.totalXp <= 100000000 &&
+        data.fame is int &&
+        data.fame >= 0 &&
+        data.fame <= 100000000 &&
+        data.kills is int &&
+        data.kills >= 0 &&
+        data.kills <= 10000000 &&
+        data.godKills is int &&
+        data.godKills >= 0 &&
+        data.godKills <= 10000000 &&
+        isValidZone(data.highestZone) &&
+        data.timeAlive is int &&
+        data.timeAlive >= 0 &&
+        data.timeAlive <= 100000000 &&
+        data.tutorialCleared is bool &&
+        isValidStats(data.baseStats) &&
+        isValidEquipment(data.equipmentIds) &&
+        isValidInventory(data.inventoryIds) &&
+        data.hpPotions is int &&
+        data.hpPotions >= 0 &&
+        data.hpPotions <= 6 &&
+        data.mpPotions is int &&
+        data.mpPotions >= 0 &&
+        data.mpPotions <= 6 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['uid', 'email', 'bestFame', 'lastUsername', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['uid', 'email', 'bestFame', 'lastUsername', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'bestFame', 'lastUsername', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+
+      match /characters/{characterId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(characterId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(characterId) &&
+          incoming().keys().hasAll([
+            'id', 'ownerId', 'username', 'classId', 'level', 'xp', 'totalXp',
+            'fame', 'kills', 'godKills', 'highestZone', 'timeAlive', 'tutorialCleared',
+            'baseStats', 'equipmentIds', 'inventoryIds', 'hpPotions', 'mpPotions',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'id', 'ownerId', 'username', 'classId', 'level', 'xp', 'totalXp',
+            'fame', 'kills', 'godKills', 'highestZone', 'timeAlive', 'tutorialCleared',
+            'baseStats', 'equipmentIds', 'inventoryIds', 'hpPotions', 'mpPotions',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidCharacterRecord(incoming(), userId, characterId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(characterId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'username', 'level', 'xp', 'totalXp', 'fame', 'kills', 'godKills',
+            'highestZone', 'timeAlive', 'tutorialCleared', 'baseStats',
+            'equipmentIds', 'inventoryIds', 'hpPotions', 'mpPotions', 'updatedAt'
+          ]) &&
+          isValidCharacterRecord(incoming(), userId, characterId) &&
+          incoming().id == existing().id &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().classId == existing().classId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(characterId);
+      }
+    }
+  }
+}

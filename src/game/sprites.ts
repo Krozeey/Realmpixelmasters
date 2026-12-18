@@ -1,0 +1,1566 @@
+// Procedural 16x16 pixel-art sprite generator with dark outlines.
+// All sprites are drawn into offscreen HTML5 canvases at 16x16 (or 12x12/8x8)
+// and exported both as HTMLCanvasElement (for fast Canvas blitting) and DataURL (for React HUD slots).
+
+const OUTLINE = '#101018';
+
+type Palette = Record<string, string>;
+
+function buildSpriteCanvas(grid: string[], palette: Palette, addOutline = true): HTMLCanvasElement {
+  const h = grid.length;
+  const w = grid[0].length;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  // First pass: optional 1px dark outline around non-transparent pixels
+  if (addOutline) {
+    ctx.fillStyle = OUTLINE;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (grid[y][x] !== '.') {
+          const dirs = [
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1],
+          ];
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx >= 0 && nx < w && ny >= 0 && ny < h && grid[ny][nx] === '.') {
+              ctx.fillRect(nx, ny, 1, 1);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Second pass: colored pixels
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const ch = grid[y][x];
+      if (ch !== '.' && palette[ch]) {
+        ctx.fillStyle = palette[ch];
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  return canvas;
+}
+
+export interface SpriteBank {
+  canvases: Record<string, HTMLCanvasElement>;
+  dataUrls: Record<string, string>;
+}
+
+let cachedBank: SpriteBank | null = null;
+
+export function getSpriteBank(): SpriteBank {
+  if (cachedBank) return cachedBank;
+
+  const canvases: Record<string, HTMLCanvasElement> = {};
+  const dataUrls: Record<string, string> = {};
+
+  const reg = (id: string, grid: string[], palette: Palette, outline = true) => {
+    const c = buildSpriteCanvas(grid, palette, outline);
+    canvases[id] = c;
+    dataUrls[id] = c.toDataURL();
+  };
+
+  // === PLAYER: WIZARD (16x16) ===
+  const wizardPal: Palette = {
+    H: '#4f46e5', // hat blue
+    h: '#818cf8', // hat highlight
+    B: '#facc15', // gold band
+    S: '#fde68a', // skin
+    E: '#111827', // eyes
+    W: '#e5e7eb', // beard
+    R: '#3730a3', // robe
+    r: '#6366f1', // robe trim
+    T: '#92400e', // staff wood
+    G: '#c084fc', // staff gem
+  };
+
+  reg(
+    'wizard_down_0',
+    [
+      '................',
+      '......HHH.......',
+      '.....HhhHH......',
+      '....HHHHHHH.....',
+      '...BBBBBBBBB....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '.....WWWWW......',
+      '....RRRRRRR.....',
+      '...TRrRRRrRR....',
+      '..GTRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '...T.RRRRR......',
+      '.....RR.RR......',
+      '....BBB.BBB.....',
+      '................',
+    ],
+    wizardPal
+  );
+
+  reg(
+    'wizard_down_1',
+    [
+      '................',
+      '......HHH.......',
+      '.....HhhHH......',
+      '....HHHHHHH.....',
+      '...BBBBBBBBB....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '.....WWWWW......',
+      '....RRRRRRR.....',
+      '..GTRrRRRrRR....',
+      '...TRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '...T.RRRRR......',
+      '....RR...RR.....',
+      '...BBB...BBB....',
+      '................',
+    ],
+    wizardPal
+  );
+
+  reg(
+    'wizard_up_0',
+    [
+      '................',
+      '......HHH.......',
+      '.....HhhHH......',
+      '....HHHHHHH.....',
+      '...BBBBBBBBB....',
+      '....HHHHHHH.....',
+      '....RRRRRRR.....',
+      '...TRRRRRRRR....',
+      '..GTRrRRRrRR....',
+      '...TRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '.....RRRRR......',
+      '.....RR.RR......',
+      '....BBB.BBB.....',
+      '................',
+      '................',
+    ],
+    wizardPal
+  );
+
+  // === PLAYER: ARCHER (16x16) ===
+  const archerPal: Palette = {
+    H: '#15803d', // hood green
+    h: '#4ade80', // feather/highlight
+    S: '#fde68a', // skin
+    E: '#111827', // eyes
+    R: '#166534', // tunic
+    r: '#22c55e', // trim
+    B: '#78350f', // bow/leather
+    W: '#e5e7eb', // bowstring
+  };
+  reg(
+    'archer_down_0',
+    [
+      '................',
+      '.....Hh.........',
+      '....HHHHHHH.....',
+      '...HHHhhHHHH....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '....RRRRRRR.....',
+      '..B.RrRRRrRR....',
+      '.BWRRRRRRRRR....',
+      '.BWRrRRRrRR.....',
+      '..B.RRRRRRR.....',
+      '.....RR.RR......',
+      '....BBB.BBB.....',
+      '................',
+      '................',
+      '................',
+    ],
+    archerPal
+  );
+  reg(
+    'archer_down_1',
+    [
+      '................',
+      '.....Hh.........',
+      '....HHHHHHH.....',
+      '...HHHhhHHHH....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '....RRRRRRR.....',
+      '.B..RrRRRrRR....',
+      'BWRRRRRRRRRR....',
+      'BWRRrRRRrRR.....',
+      '.B..RRRRRRR.....',
+      '....RR...RR.....',
+      '...BBB...BBB....',
+      '................',
+      '................',
+      '................',
+    ],
+    archerPal
+  );
+  reg(
+    'archer_up_0',
+    [
+      '................',
+      '.....Hh.........',
+      '....HHHHHHH.....',
+      '...HHHHHHHHH....',
+      '....BBBBBBB.....',
+      '....RRRRRRR.....',
+      '..B.RrRRRrRR....',
+      '.BWRRRRRRRRR....',
+      '.BWRrRRRrRR.....',
+      '..B.RRRRRRR.....',
+      '.....RR.RR......',
+      '....BBB.BBB.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    archerPal
+  );
+
+  // === PLAYER: KNIGHT (16x16) ===
+  const knightPal: Palette = {
+    M: '#64748b', // steel
+    m: '#cbd5e1', // steel highlight
+    P: '#dc2626', // plume
+    K: '#0f172a', // visor dark
+    Y: '#facc15', // gold trim
+    S: '#e2e8f0', // blade
+  };
+  reg(
+    'knight_down_0',
+    [
+      '......PPP.......',
+      '.....PppPP......',
+      '....MMMMMMM.....',
+      '...MMmmmmmMM....',
+      '...MMKKKKKMM....',
+      '....MMMMMMM.....',
+      '...MMMMMMMMM....',
+      '..SMMYMMMYMMS...',
+      '..SMMMMMMMMMM...',
+      '..YMMMMMMMMM....',
+      '....MMMMMMM.....',
+      '.....MM.MM......',
+      '....MMM.MMM.....',
+      '................',
+      '................',
+      '................',
+    ],
+    { ...knightPal, p: '#f87171' }
+  );
+  reg(
+    'knight_down_1',
+    [
+      '......PPP.......',
+      '.....PppPP......',
+      '....MMMMMMM.....',
+      '...MMmmmmmMM....',
+      '...MMKKKKKMM....',
+      '....MMMMMMM.....',
+      '...MMMMMMMMM....',
+      '.SMMMYMMMYMMS...',
+      '.SMMMMMMMMMMM...',
+      '.Y.MMMMMMMMM....',
+      '....MMMMMMM.....',
+      '....MM...MM.....',
+      '...MMM...MMM....',
+      '................',
+      '................',
+      '................',
+    ],
+    { ...knightPal, p: '#f87171' }
+  );
+  reg(
+    'knight_up_0',
+    [
+      '......PPP.......',
+      '.....PppPP......',
+      '....MMMMMMM.....',
+      '...MMMMMMMMM....',
+      '...MMmmmmmMM....',
+      '....MMMMMMM.....',
+      '...MMMMMMMMM....',
+      '..SMMMMMMMMMM...',
+      '..SMMMMMMMMMM...',
+      '..Y.MMMMMMM.....',
+      '....MMMMMMM.....',
+      '.....MM.MM......',
+      '....MMM.MMM.....',
+      '................',
+      '................',
+      '................',
+    ],
+    { ...knightPal, p: '#f87171' }
+  );
+
+  // === PLAYER: PRIEST (16x16) ===
+  const priestPal: Palette = {
+    W: '#f8fafc', // white robe
+    w: '#cbd5e1', // shading
+    Y: '#facc15', // gold cross/trim
+    S: '#fde68a', // skin
+    E: '#111827', // eyes
+    T: '#92400e', // wand wood
+    G: '#fde047', // holy gem
+  };
+  reg(
+    'priest_down_0',
+    [
+      '................',
+      '.....YYYYY......',
+      '....WWWWWWW.....',
+      '....WYYWYYW.....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '....WWWWWWW.....',
+      '...TWWYYYWWW....',
+      '..GTWWWWWWWW....',
+      '...TWWwYwWWW....',
+      '...T.WWWWW......',
+      '.....WW.WW......',
+      '....YYY.YYY.....',
+      '................',
+      '................',
+      '................',
+    ],
+    priestPal
+  );
+  reg(
+    'priest_down_1',
+    [
+      '................',
+      '.....YYYYY......',
+      '....WWWWWWW.....',
+      '....WYYWYYW.....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '....WWWWWWW.....',
+      '..GTWWYYYWWW....',
+      '...TWWWWWWWW....',
+      '...TWWwYwWWW....',
+      '...T.WWWWW......',
+      '....WW...WW.....',
+      '...YYY...YYY....',
+      '................',
+      '................',
+      '................',
+    ],
+    priestPal
+  );
+  reg(
+    'priest_up_0',
+    [
+      '................',
+      '.....YYYYY......',
+      '....WWWWWWW.....',
+      '....WWWWWWW.....',
+      '....WWWWWWW.....',
+      '...TWWYYYWWW....',
+      '..GTWWWWWWWW....',
+      '...TWWWWWWWW....',
+      '...T.WWWWW......',
+      '.....WW.WW......',
+      '....YYY.YYY.....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    priestPal
+  );
+
+  // === PLAYER: ROGUE (16x16) ===
+  const roguePal: Palette = {
+    D: '#1f2937', // dark hood
+    d: '#4b5563', // trim
+    R: '#dc2626', // red scarf
+    S: '#fde68a', // skin
+    E: '#ef4444', // eyes
+    M: '#e2e8f0', // dagger
+  };
+  reg(
+    'rogue_down_0',
+    [
+      '................',
+      '.....DDDDD......',
+      '....DdddddD.....',
+      '....DSSSSSD.....',
+      '....DSEEDSD.....',
+      '....RRRRRRR.....',
+      '...DDDDDDDDD....',
+      '..MMDRRRDRRD....',
+      '...DDRDDDDD.....',
+      '.....DDDDD......',
+      '.....DD.DD......',
+      '....DDD.DDD.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    roguePal
+  );
+  reg(
+    'rogue_down_1',
+    [
+      '................',
+      '.....DDDDD......',
+      '....DdddddD.....',
+      '....DSSSSSD.....',
+      '....DSEEDSD.....',
+      '....RRRRRRR.....',
+      '...DDDDDDDDD....',
+      '.MM.DRRRDRRD....',
+      '..M.DRDDDDD.....',
+      '.....DDDDD......',
+      '....DD...DD.....',
+      '...DDD...DDD....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    roguePal
+  );
+  reg(
+    'rogue_up_0',
+    [
+      '................',
+      '.....DDDDD......',
+      '....DdddddD.....',
+      '....DDDDDDD.....',
+      '....RRRRRRR.....',
+      '...DDDDDDDDD....',
+      '..MMDDDDDDDD....',
+      '...DDDDDDDD.....',
+      '.....DDDDD......',
+      '.....DD.DD......',
+      '....DDD.DDD.....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    roguePal
+  );
+
+  // === PLAYER: NECROMANCER (16x16) ===
+  const necroPal: Palette = {
+    H: '#064e3b', // dark emerald hood
+    h: '#10b981', // glow trim
+    W: '#e2e8f0', // skull mask
+    E: '#34d399', // glowing eyes
+    R: '#111827', // dark robe
+    r: '#059669', // rune trim
+    T: '#475569', // staff
+    G: '#34d399', // soul gem
+  };
+  reg(
+    'necromancer_down_0',
+    [
+      '................',
+      '.....HHHHH......',
+      '....HhhhhhH.....',
+      '....HWWWWWH.....',
+      '....HWEWEWH.....',
+      '.....WWWWW......',
+      '....RRRRRRR.....',
+      '...TRrRRRrRR....',
+      '..GTRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '...T.RRRRR......',
+      '.....RR.RR......',
+      '....HHH.HHH.....',
+      '................',
+      '................',
+      '................',
+    ],
+    necroPal
+  );
+  reg(
+    'necromancer_down_1',
+    [
+      '................',
+      '.....HHHHH......',
+      '....HhhhhhH.....',
+      '....HWWWWWH.....',
+      '....HWEWEWH.....',
+      '.....WWWWW......',
+      '....RRRRRRR.....',
+      '..GTRrRRRrRR....',
+      '...TRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '...T.RRRRR......',
+      '....RR...RR.....',
+      '...HHH...HHH....',
+      '................',
+      '................',
+      '................',
+    ],
+    necroPal
+  );
+  reg(
+    'necromancer_up_0',
+    [
+      '................',
+      '.....HHHHH......',
+      '....HhhhhhH.....',
+      '....HHHHHHH.....',
+      '....RRRRRRR.....',
+      '...TRRRRRRRR....',
+      '..GTRrRRRrRR....',
+      '...TRRRRRRRR....',
+      '...TRrRRRrRR....',
+      '.....RRRRR......',
+      '.....RR.RR......',
+      '....HHH.HHH.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    necroPal
+  );
+
+  // === ENEMIES (16x16) ===
+  // Beach Pirate
+  reg(
+    'enemy_pirate',
+    [
+      '................',
+      '.....DDDDD......',
+      '....DddddDD.....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '.....RRRRR......',
+      '....BBBBBBB.....',
+      '...CCBBBBBBW....',
+      '...CCBBBBBW.....',
+      '.....BBBBB......',
+      '.....KK.KK......',
+      '.....KK.KK......',
+      '....DDD.DDD.....',
+      '................',
+      '................',
+      '................',
+    ],
+    {
+      D: '#7f1d1d',
+      d: '#dc2626',
+      S: '#f59e0b',
+      E: '#111827',
+      R: '#991b1b',
+      B: '#f3f4f6',
+      C: '#9ca3af',
+      W: '#d1d5db',
+      K: '#374151',
+    }
+  );
+
+  // Sand Crab
+  reg(
+    'enemy_crab',
+    [
+      '................',
+      '..OO........OO..',
+      '.OyyO......OyyO.',
+      '.OyyO......OyyO.',
+      '..OO.OOOOOO.OO..',
+      '....OyyyyyyO....',
+      '...OyyEyyEyyO...',
+      '...OyyyyyyyyO...',
+      '..OO.OOOOOO.OO..',
+      '.OO..OOOOOO..OO.',
+      'OO....O..O....OO',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { O: '#c2410c', y: '#fb923c', E: '#111827' }
+  );
+
+  // Lowland Goblin
+  reg(
+    'enemy_goblin',
+    [
+      '................',
+      '..GG......GG....',
+      '...GGggggGG.....',
+      '....GggggG......',
+      '....GEggEG......',
+      '....GggggG......',
+      '.....BBBB.......',
+      '...MMBBBBBM.....',
+      '...MMBBBBBB.....',
+      '.....BBBB.......',
+      '.....GG.GG......',
+      '....GG...GG.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#15803d', g: '#4ade80', E: '#ef4444', B: '#78350f', M: '#9ca3af' }
+  );
+
+  // Hobbit Mage
+  reg(
+    'enemy_mage',
+    [
+      '................',
+      '.....PPPPP......',
+      '....PppppPP.....',
+      '....SSSSSSS.....',
+      '....SEESESS.....',
+      '....PPPPPPP.....',
+      '...TPpPPPpPP....',
+      '..CTPPPPPPPP....',
+      '...TPpPPPpPP....',
+      '.....PPPPP......',
+      '.....PP.PP......',
+      '....PPP.PPP.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { P: '#7e22ce', p: '#c084fc', S: '#fde68a', E: '#111827', T: '#78350f', C: '#38bdf8' }
+  );
+
+  // Highland Ent
+  reg(
+    'enemy_ent',
+    [
+      '....GGGGGGGG....',
+      '...GggggggggG...',
+      '..GgggGGGGgggG..',
+      '..GggBBBBBBggG..',
+      '...GBBBBBBBBG...',
+      '...GBYBBBBYBG...',
+      '....BBBBBBBB....',
+      '..BBbBBBBBBbBB..',
+      '.BB..BBBBBB..BB.',
+      '.....BBBBBB.....',
+      '....BBB..BBB....',
+      '...BBB....BBB...',
+      '..BBB......BBB..',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#166534', g: '#22c55e', B: '#713f12', b: '#a16207', Y: '#facc15' }
+  );
+
+  // Minotaur Brute
+  reg(
+    'enemy_minotaur',
+    [
+      '.WW..........WW.',
+      '..WW........WW..',
+      '...WWBBBBBBWW...',
+      '....BBRRRRBB....',
+      '....BRYBBYRB....',
+      '....BBBBBBBB....',
+      '...BBBBYYBBBB...',
+      '..MMBBBBBBBBMM..',
+      '..MMBBBBBBBBMM..',
+      '....BBBBBBBB....',
+      '....BBB..BBB....',
+      '...BBB....BBB...',
+      '..KKK......KKK..',
+      '................',
+      '................',
+      '................',
+    ],
+    { W: '#e5e7eb', B: '#7c2d12', R: '#9a3412', Y: '#f59e0b', M: '#64748b', K: '#1f2937' }
+  );
+
+  // Medusa (Godlands!)
+  reg(
+    'enemy_medusa',
+    [
+      '...GG..GG..GG...',
+      '..GgGGgGGgGGgG..',
+      '...GggggggggG...',
+      '....GggggggG....',
+      '....GEggggEG....',
+      '....GgRRRRgG....',
+      '.....GggggG.....',
+      '....GGGGGGGG....',
+      '...GggggggggG...',
+      '....GGGGGGGG....',
+      '.....GggggG.....',
+      '......GGGG......',
+      '.....GgggG......',
+      '....GgggG.......',
+      '.....GG.........',
+      '................',
+    ],
+    { G: '#14532d', g: '#22c55e', E: '#fef08a', R: '#dc2626' }
+  );
+
+  // Beholder (Godlands!)
+  reg(
+    'enemy_beholder',
+    [
+      '....PPPPPPPP....',
+      '...PppppppppP...',
+      '..PppWWWWWWppP..',
+      '..PpWWWWWWWWpP..',
+      '.PpWWCCCCCCWWpP.',
+      '.PpWWCCKKCCWWpP.',
+      '.PpWWCCCCCCWWpP.',
+      '..PpWWWWWWWWpP..',
+      '..PppWWWWWWppP..',
+      '...PppppppppP...',
+      '....PPPPPPPP....',
+      '..PP..PPPP..PP..',
+      '.PP....PP....PP.',
+      '................',
+      '................',
+      '................',
+    ],
+    { P: '#581c87', p: '#a855f7', W: '#f8fafc', C: '#06b6d4', K: '#09090b' }
+  );
+
+  // Ghost God (Godlands!)
+  reg(
+    'enemy_ghost_god',
+    [
+      '.....CCCCCC.....',
+      '...CCccccccCC...',
+      '..CccccccccccC..',
+      '..CccKKccKKccC..',
+      '..CccccKKccccC..',
+      '..CccccccccccC..',
+      '..CccCCCCCCccC..',
+      '..CccccccccccC..',
+      '..CccC.CC.CccC..',
+      '...CC..CC..CC...',
+      '.......CC.......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { C: '#64748b', c: '#e2e8f0', K: '#0f172a' }
+  );
+
+  // Training Dummy
+  reg(
+    'enemy_dummy',
+    [
+      '................',
+      '......TTTT......',
+      '.....TttttT.....',
+      '.....TKKKKT.....',
+      '......TTTT......',
+      '..TTTTTTTTTTTT..',
+      '..TttttttttttT..',
+      '.....TttttT.....',
+      '.....TttttT.....',
+      '......TTTT......',
+      '......BBBB......',
+      '.....BBBBBB.....',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { T: '#b45309', t: '#f59e0b', K: '#111827', B: '#78350f' }
+  );
+
+  // Tutorial Slime (easy starter mob)
+  reg(
+    'enemy_slime',
+    [
+      '................',
+      '................',
+      '................',
+      '.....GGGGGG.....',
+      '....GggggggG....',
+      '...GgWWggWWgG...',
+      '...GgWKggWKgG...',
+      '..GggggggggggG..',
+      '..GggGggggGggG..',
+      '..GggggggggggG..',
+      '...GGGGGGGGGG...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#0d9488', g: '#2dd4bf', W: '#f8fafc', K: '#0f172a' }
+  );
+
+  // Tutorial Miniboss (Crypt Warden)
+  reg(
+    'enemy_tutorial_boss',
+    [
+      '..YY........YY..',
+      '..YY.SSSSSS.YY..',
+      '...YSSssssSSY...',
+      '....SSKKKKSS....',
+      '....SKRKKRKS....',
+      '....SSSSSSSS....',
+      '..CCSSSSSSSSCC..',
+      '.CCcSSYYYYSScCC.',
+      '.CCcSSSSSSSScCC.',
+      '.CCC.SSSSSS.CCC.',
+      '.....SS..SS.....',
+      '....SSS..SSS....',
+      '...KKKK..KKKK...',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#facc15', S: '#475569', s: '#94a3b8', K: '#0f172a', R: '#ef4444', C: '#7c2d12', c: '#ea580c' }
+  );
+
+  // === WORLD PROPS & GRAVE ===
+  reg(
+    'prop_portal_0',
+    [
+      '.....CCCCCC.....',
+      '...CCbbbbbbCC...',
+      '..CbbccccccbbC..',
+      '.CbccWWWWWWccbC.',
+      '.CbcWWccccWWcbC.',
+      '.CbcWcWWWWcWcbC.',
+      '.CbcWcWWWWcWcbC.',
+      '.CbcWWccccWWcbC.',
+      '.CbccWWWWWWccbC.',
+      '..CbbccccccbbC..',
+      '...CCbbbbbbCC...',
+      '....CCCCCCCC....',
+      '.....SSSSSS.....',
+      '................',
+      '................',
+      '................',
+    ],
+    { C: '#1d4ed8', b: '#3b82f6', c: '#38bdf8', W: '#e0f2fe', S: '#475569' }
+  );
+
+  reg(
+    'prop_portal_1',
+    [
+      '.....CCCCCC.....',
+      '...CCccccccCC...',
+      '..CccbbbbbbccC..',
+      '.CcbccWWWWccbCC.',
+      '.CcWWccccccWWcC.',
+      '.CcWcWWWWWWcWcC.',
+      '.CcWcWWWWWWcWcC.',
+      '.CcWWccccccWWcC.',
+      '.CcbccWWWWccbCC.',
+      '..CccbbbbbbccC..',
+      '...CCccccccCC...',
+      '....CCCCCCCC....',
+      '.....SSSSSS.....',
+      '................',
+      '................',
+      '................',
+    ],
+    { C: '#1d4ed8', b: '#60a5fa', c: '#22d3ee', W: '#ffffff', S: '#475569' }
+  );
+
+  reg(
+    'prop_palm',
+    [
+      '..GG......GG....',
+      '.GggGGGGGGggG...',
+      'GGgGGGGGGGGgGG..',
+      '.....GGGG.......',
+      '....BB..........',
+      '.....BB.........',
+      '......BB........',
+      '......BB........',
+      '.......BB.......',
+      '.......BB.......',
+      '......BBBB......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#15803d', g: '#4ade80', B: '#92400e' }
+  );
+
+  reg(
+    'prop_pine',
+    [
+      '.......GG.......',
+      '......GggG......',
+      '.....GggggG.....',
+      '....GGggggGG....',
+      '.....GggggG.....',
+      '...GGGggggGGG...',
+      '..GggggggggggG..',
+      '....GGggggGG....',
+      '..GGGGggggGGGG..',
+      '.GggggggggggggG.',
+      '......BBBB......',
+      '......BBBB......',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#14532d', g: '#16a34a', B: '#78350f' }
+  );
+
+  reg(
+    'prop_rock',
+    [
+      '................',
+      '................',
+      '.....SSSSS......',
+      '...SSlllllSS....',
+      '..SlllllllllS...',
+      '..SlllSSSlllS...',
+      '..SSSSSSSSSSS...',
+      '...SSSSSSSSS....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { S: '#475569', l: '#94a3b8' }
+  );
+
+  reg(
+    'prop_obsidian',
+    [
+      '......PP........',
+      '.....PppP.......',
+      '....PppppP......',
+      '....PppppP......',
+      '...PppRRppP.....',
+      '...PppRRppP.....',
+      '..PppppppppP....',
+      '..PppppppppP....',
+      '..PPPPPPPPPP....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { P: '#1e1b4b', p: '#4338ca', R: '#f97316' }
+  );
+
+  reg(
+    'prop_fountain',
+    [
+      '....SSSSSSSS....',
+      '..SSCCCCCCCCSS..',
+      '.SSCCWWWWWWCCSS.',
+      '.SCWWccccccWWCS.',
+      '.SCWcWWWWWWcWCS.',
+      '.SCWWccccccWWCS.',
+      '.SSCCWWWWWWCCSS.',
+      '..SSCCCCCCCCSS..',
+      '....SSSSSSSS....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { S: '#94a3b8', C: '#0284c7', c: '#38bdf8', W: '#e0f2fe' }
+  );
+
+  reg(
+    'prop_grave',
+    [
+      '................',
+      '.....SSSSSS.....',
+      '....SllllllS....',
+      '....SllKKllS....',
+      '....SlKKKKlS....',
+      '....SllKKllS....',
+      '....SllKKllS....',
+      '....SllllllS....',
+      '...SSSSSSSSSS...',
+      '..GGGGGGGGGGGG..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { S: '#64748b', l: '#cbd5e1', K: '#1e293b', G: '#3f6212' }
+  );
+
+  // Grand Marble Pillar (Nexus / Citadel)
+  reg(
+    'prop_pillar',
+    [
+      '...YYYYYYYYYY...',
+      '..YSSSSSSSSSSY..',
+      '...SSllllllSS...',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '....SllWWllS....',
+      '...SSllllllSS...',
+      '..YSSSSSSSSSSY..',
+      '..SSSSSSSSSSSS..',
+      '................',
+      '................',
+    ],
+    { Y: '#eab308', S: '#64748b', l: '#cbd5e1', W: '#f1f5f9' }
+  );
+
+  // Warm Sanctuary Brazier (Nexus)
+  reg(
+    'prop_brazier',
+    [
+      '.......YY.......',
+      '......YOOY......',
+      '.....YOOOOY.....',
+      '.....ORRRRO.....',
+      '...SSSSSSSSSS...',
+      '....SMMMMMMS....',
+      '.....SMMMMS.....',
+      '......SMMS......',
+      '......SMMS......',
+      '.....SMMMMS.....',
+      '....SSSSSSSS....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#fef08a', O: '#f97316', R: '#dc2626', S: '#475569', M: '#94a3b8' }
+  );
+
+  // Hellfire Brazier (Godlands Fortresses)
+  reg(
+    'prop_hell_brazier',
+    [
+      '.......YY.......',
+      '......YOOY......',
+      '.....ORRRRO.....',
+      '....ORRRRRRO....',
+      '...KKKKKKKKKK...',
+      '....KRRRRRRK....',
+      '.....KPPPPK.....',
+      '......KPPK......',
+      '......KPPK......',
+      '.....KPPPPK.....',
+      '....KKKKKKKK....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#fde047', O: '#fb923c', R: '#ef4444', K: '#1e1b2e', P: '#581c87' }
+  );
+
+  // Royal Sanctuary Banner (Nexus)
+  reg(
+    'prop_banner',
+    [
+      '......YYYY......',
+      '....YYWWWWYY....',
+      '....PPPPPPPP....',
+      '....PppYYppP....',
+      '....PpYYYYpP....',
+      '....PppYYppP....',
+      '....PPPPPPPP....',
+      '....PppppppP....',
+      '....PP.PP.PP....',
+      '.....P.PP.P.....',
+      '.......TT.......',
+      '......TTTT......',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#facc15', W: '#fef08a', P: '#581c87', p: '#9333ea', T: '#475569' }
+  );
+
+  // Coastal Seashell & Starfish (non-solid Beach detail)
+  reg(
+    'prop_shell',
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '.....WWWW.......',
+      '....WppppW......',
+      '....WpWWpW......',
+      '.....WWWW.......',
+      '.........OO.....',
+      '........OOOO....',
+      '.........OO.....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { W: '#fef3c7', p: '#fbcfe8', O: '#fb7185' },
+    false
+  );
+
+  // Wildflower Cluster (non-solid Meadow detail)
+  reg(
+    'prop_flower',
+    [
+      '................',
+      '................',
+      '................',
+      '....Y...........',
+      '...YRY......W...',
+      '....Y......WBW..',
+      '...G.G......W...',
+      '..GGGGG....G.G..',
+      '...........GGG..',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { Y: '#fef08a', R: '#f43f5e', W: '#f8fafc', B: '#38bdf8', G: '#15803d' },
+    false
+  );
+
+  // Low Leafy Shrub
+  reg(
+    'prop_bush',
+    [
+      '................',
+      '................',
+      '................',
+      '.....GGGGGG.....',
+      '...GGggggggGG...',
+      '..GgggllllgggG..',
+      '..GggggggggggG..',
+      '...GGGggggGGG...',
+      '....GGGGGGGG....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+    ],
+    { G: '#14532d', g: '#16a34a', l: '#4ade80' }
+  );
+
+  // === LOOT BAGS (12x12) ===
+  const bagGrid = [
+    '............',
+    '....RRRR....',
+    '.....BB.....',
+    '...BBBBBB...',
+    '..BbbbbbbB..',
+    '..BbbRRbbB..',
+    '..BbbbbbbB..',
+    '..BbbbbbbB..',
+    '...BBBBBB...',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('bag_brown', bagGrid, { B: '#78350f', b: '#b45309', R: '#f59e0b' });
+  reg('bag_purple', bagGrid, { B: '#581c87', b: '#9333ea', R: '#facc15' });
+  reg('bag_blue', bagGrid, { B: '#1e3a8a', b: '#2563eb', R: '#38bdf8' });
+  reg('bag_white', bagGrid, { B: '#cbd5e1', b: '#f8fafc', R: '#0ea5e9' });
+
+  // === ITEM ICONS (12x12) ===
+  const staffGrid = [
+    '............',
+    '........GGG.',
+    '.......GGgG.',
+    '.......GGG..',
+    '......TT....',
+    '.....TT.....',
+    '....TT......',
+    '...TT.......',
+    '..TT........',
+    '.TT.........',
+    '............',
+    '............',
+  ];
+  reg('item_staff_t0', staffGrid, { T: '#92400e', G: '#9333ea', g: '#e9d5ff' });
+  reg('item_staff_t1', staffGrid, { T: '#78350f', G: '#ea580c', g: '#fed7aa' });
+  reg('item_staff_t2', staffGrid, { T: '#1e40af', G: '#0284c7', g: '#bae6fd' });
+  reg('item_staff_t3', staffGrid, { T: '#581c87', G: '#d946ef', g: '#fae8ff' });
+  reg('item_staff_t4', staffGrid, { T: '#be123c', G: '#fb7185', g: '#fef08a' });
+  reg('item_staff_ut', staffGrid, { T: '#eab308', G: '#22d3ee', g: '#ffffff' });
+
+  const spellGrid = [
+    '............',
+    '..SSSSSSSS..',
+    '.SppPPPPppS.',
+    '.SpWWWWWpS..',
+    '.SpPppppPpS.',
+    '.SpWWWWWpS..',
+    '.SpPppppPpS.',
+    '.SppppppppS.',
+    '..SSSSSSSS..',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_spell_t0', spellGrid, { S: '#9a3412', P: '#ea580c', p: '#fdba74', W: '#fef3c7' });
+  reg('item_spell_t1', spellGrid, { S: '#9f1239', P: '#e11d48', p: '#fda4af', W: '#fff1f2' });
+  reg('item_spell_t2', spellGrid, { S: '#075985', P: '#0284c7', p: '#7dd3fc', W: '#f0f9ff' });
+  reg('item_spell_t3', spellGrid, { S: '#6b21a8', P: '#9333ea', p: '#d8b4fe', W: '#faf5ff' });
+  reg('item_spell_t4', spellGrid, { S: '#9f1239', P: '#f43f5e', p: '#fda4af', W: '#fef08a' });
+  reg('item_spell_ut', spellGrid, { S: '#155e75', P: '#06b6d4', p: '#a5f3fc', W: '#facc15' });
+
+  const robeGrid = [
+    '............',
+    '...RR..RR...',
+    '..RRRBBBRR..',
+    '.RRRRBBRRRR.',
+    '.RR.RRRR.RR.',
+    '....RRRR....',
+    '...RRRRRR...',
+    '...RRBBBR...',
+    '..RRRRRRRR..',
+    '..RR....RR..',
+    '............',
+    '............',
+  ];
+  reg('item_robe_t0', robeGrid, { R: '#4338ca', B: '#94a3b8' });
+  reg('item_robe_t1', robeGrid, { R: '#1d4ed8', B: '#38bdf8' });
+  reg('item_robe_t2', robeGrid, { R: '#7e22ce', B: '#e879f9' });
+  reg('item_robe_t3', robeGrid, { R: '#312e81', B: '#facc15' });
+  reg('item_robe_t4', robeGrid, { R: '#881337', B: '#fda4af' });
+  reg('item_robe_ut', robeGrid, { R: '#18181b', B: '#dc2626' });
+
+  // Bows
+  const bowGrid = [
+    '............',
+    '.....BBB....',
+    '...BB..SW...',
+    '..B.....W...',
+    '.B......W...',
+    '.B.....SW...',
+    '.B......W...',
+    '..B.....W...',
+    '...BB..SW...',
+    '.....BBB....',
+    '............',
+    '............',
+  ];
+  reg('item_bow_t0', bowGrid, { B: '#92400e', W: '#e5e7eb', S: '#4ade80' });
+  reg('item_bow_t1', bowGrid, { B: '#64748b', W: '#f8fafc', S: '#86efac' });
+  reg('item_bow_t2', bowGrid, { B: '#15803d', W: '#e5e7eb', S: '#22d3ee' });
+  reg('item_bow_t3', bowGrid, { B: '#047857', W: '#fef08a', S: '#a3e635' });
+  reg('item_bow_t4', bowGrid, { B: '#9f1239', W: '#fde047', S: '#fb7185' });
+  reg('item_bow_ut', bowGrid, { B: '#7f1d1d', W: '#fca5a5', S: '#facc15' });
+
+  // Swords
+  const swordGrid = [
+    '............',
+    '.........BB.',
+    '........BBB.',
+    '.......BBB..',
+    '......BBB...',
+    '.....BBB....',
+    '...GBBB.....',
+    '...GGG......',
+    '..TT........',
+    '.TT.........',
+    '............',
+    '............',
+  ];
+  reg('item_sword_t0', swordGrid, { B: '#cbd5e1', G: '#64748b', T: '#78350f' });
+  reg('item_sword_t1', swordGrid, { B: '#facc15', G: '#ca8a04', T: '#78350f' });
+  reg('item_sword_t2', swordGrid, { B: '#38bdf8', G: '#1e3a8a', T: '#475569' });
+  reg('item_sword_t3', swordGrid, { B: '#f97316', G: '#facc15', T: '#7f1d1d' });
+  reg('item_sword_t4', swordGrid, { B: '#fb7185', G: '#fef08a', T: '#881337' });
+  reg('item_sword_ut', swordGrid, { B: '#ef4444', G: '#18181b', T: '#facc15' });
+
+  // Wands
+  const wandGrid = [
+    '............',
+    '........GG..',
+    '.......GGGG.',
+    '........GG..',
+    '......TT....',
+    '.....TT.....',
+    '....TT......',
+    '...TT.......',
+    '..TT........',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_wand_t0', wandGrid, { T: '#92400e', G: '#fde047' });
+  reg('item_wand_t1', wandGrid, { T: '#7c2d12', G: '#fb923c' });
+  reg('item_wand_t2', wandGrid, { T: '#1e40af', G: '#38bdf8' });
+  reg('item_wand_t3', wandGrid, { T: '#e2e8f0', G: '#facc15' });
+  reg('item_wand_t4', wandGrid, { T: '#881337', G: '#fda4af' });
+  reg('item_wand_ut', wandGrid, { T: '#312e81', G: '#c084fc' });
+
+  // Daggers
+  const daggerGrid = [
+    '............',
+    '............',
+    '.......BB...',
+    '......BBB...',
+    '.....BBB....',
+    '....BBB.....',
+    '...GGG......',
+    '..TT........',
+    '.TT.........',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_dagger_t0', daggerGrid, { B: '#cbd5e1', G: '#475569', T: '#78350f' });
+  reg('item_dagger_t1', daggerGrid, { B: '#f87171', G: '#991b1b', T: '#374151' });
+  reg('item_dagger_t2', daggerGrid, { B: '#4ade80', G: '#166534', T: '#1f2937' });
+  reg('item_dagger_t3', daggerGrid, { B: '#e879f9', G: '#581c87', T: '#111827' });
+  reg('item_dagger_t4', daggerGrid, { B: '#fb7185', G: '#fef08a', T: '#4c0519' });
+  reg('item_dagger_ut', daggerGrid, { B: '#22d3ee', G: '#facc15', T: '#0f172a' });
+
+  // Quivers
+  const quiverGrid = [
+    '............',
+    '...YY..YY...',
+    '...WW..WW...',
+    '...QQQQQQ...',
+    '...QqqqqQ...',
+    '...QqqqqQ...',
+    '....QqqQ....',
+    '....QqqQ....',
+    '.....QQ.....',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_quiver_t0', quiverGrid, { Q: '#78350f', q: '#b45309', W: '#e5e7eb', Y: '#4ade80' });
+  reg('item_quiver_t1', quiverGrid, { Q: '#475569', q: '#94a3b8', W: '#f8fafc', Y: '#22d3ee' });
+  reg('item_quiver_t2', quiverGrid, { Q: '#ca8a04', q: '#facc15', W: '#fef3c7', Y: '#f97316' });
+  reg('item_quiver_t3', quiverGrid, { Q: '#166534', q: '#22c55e', W: '#f8fafc', Y: '#a3e635' });
+  reg('item_quiver_t4', quiverGrid, { Q: '#881337', q: '#f43f5e', W: '#fef08a', Y: '#fda4af' });
+  reg('item_quiver_ut', quiverGrid, { Q: '#1e3a8a', q: '#38bdf8', W: '#facc15', Y: '#ffffff' });
+
+  // Shields
+  const shieldGrid = [
+    '............',
+    '..SSSSSSSS..',
+    '..SmmmmmmS..',
+    '..SmYYYYmS..',
+    '..SmYYYYmS..',
+    '..SmmmmmmS..',
+    '...SmmmmS...',
+    '....SmmS....',
+    '.....SS.....',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_shield_t0', shieldGrid, { S: '#78350f', m: '#b45309', Y: '#cbd5e1' });
+  reg('item_shield_t1', shieldGrid, { S: '#475569', m: '#94a3b8', Y: '#f8fafc' });
+  reg('item_shield_t2', shieldGrid, { S: '#1e40af', m: '#38bdf8', Y: '#e0f2fe' });
+  reg('item_shield_t3', shieldGrid, { S: '#ca8a04', m: '#facc15', Y: '#ffffff' });
+  reg('item_shield_t4', shieldGrid, { S: '#881337', m: '#fb7185', Y: '#fef08a' });
+  reg('item_shield_ut', shieldGrid, { S: '#7f1d1d', m: '#18181b', Y: '#ef4444' });
+
+  // Tomes
+  const tomeGrid = [
+    '............',
+    '..CCCCCCCC..',
+    '.CWWWWWWWWC.',
+    '.CWYYWWYYWC.',
+    '.CWWYYYYWWC.',
+    '.CWYYWWYYWC.',
+    '.CWWWWWWWWC.',
+    '.CccccccccC.',
+    '..CCCCCCCC..',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_tome_t0', tomeGrid, { C: '#78350f', c: '#92400e', W: '#f8fafc', Y: '#facc15' });
+  reg('item_tome_t1', tomeGrid, { C: '#ca8a04', c: '#facc15', W: '#fffbeb', Y: '#f97316' });
+  reg('item_tome_t2', tomeGrid, { C: '#0284c7', c: '#38bdf8', W: '#f0f9ff', Y: '#facc15' });
+  reg('item_tome_t3', tomeGrid, { C: '#7e22ce', c: '#c084fc', W: '#faf5ff', Y: '#facc15' });
+  reg('item_tome_t4', tomeGrid, { C: '#9f1239', c: '#fb7185', W: '#fff1f2', Y: '#fef08a' });
+  reg('item_tome_ut', tomeGrid, { C: '#e2e8f0', c: '#ffffff', W: '#fef08a', Y: '#38bdf8' });
+
+  // Cloaks
+  const cloakGrid = [
+    '............',
+    '....RRRR....',
+    '...CCCCCC...',
+    '..CccccccC..',
+    '..CccccccC..',
+    '.CccccccccC.',
+    '.CccCccCccC.',
+    '.Ccc.cc.ccC.',
+    '..CC....CC..',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_cloak_t0', cloakGrid, { C: '#1f2937', c: '#4b5563', R: '#dc2626' });
+  reg('item_cloak_t1', cloakGrid, { C: '#7f1d1d', c: '#dc2626', R: '#facc15' });
+  reg('item_cloak_t2', cloakGrid, { C: '#581c87', c: '#9333ea', R: '#e879f9' });
+  reg('item_cloak_t3', cloakGrid, { C: '#1e3a8a', c: '#3b82f6', R: '#38bdf8' });
+  reg('item_cloak_t4', cloakGrid, { C: '#881337', c: '#f43f5e', R: '#fef08a' });
+  reg('item_cloak_ut', cloakGrid, { C: '#0f172a', c: '#22d3ee', R: '#facc15' });
+
+  // Skulls
+  const skullGrid = [
+    '............',
+    '...WWWWWW...',
+    '..WwwwwwwW..',
+    '..WwEEwEEw..',
+    '..WwwwwwwW..',
+    '...WwKKwW...',
+    '...WWWWWW...',
+    '....W.W.W...',
+    '............',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_skull_t0', skullGrid, { W: '#cbd5e1', w: '#f8fafc', E: '#10b981', K: '#0f172a' });
+  reg('item_skull_t1', skullGrid, { W: '#94a3b8', w: '#e2e8f0', E: '#34d399', K: '#0f172a' });
+  reg('item_skull_t2', skullGrid, { W: '#38bdf8', w: '#bae6fd', E: '#22d3ee', K: '#0f172a' });
+  reg('item_skull_t3', skullGrid, { W: '#fb7185', w: '#ffe4e6', E: '#ef4444', K: '#0f172a' });
+  reg('item_skull_t4', skullGrid, { W: '#fda4af', w: '#fff1f2', E: '#facc15', K: '#0f172a' });
+  reg('item_skull_ut', skullGrid, { W: '#facc15', w: '#fef08a', E: '#a855f7', K: '#0f172a' });
+
+  // Leather Armor (Archer / Rogue) — fitted sleeveless tunic with belt & split coat
+  const leatherGrid = [
+    '............',
+    '...RR..RR...',
+    '..RRRRRRRR..',
+    '..RRRBRRRR..',
+    '..RRRRBRRR..',
+    '...RRRRRR...',
+    '...BBBBBB...',
+    '..RRRRRRRR..',
+    '..RRR..RRR..',
+    '..RR....RR..',
+    '............',
+    '............',
+  ];
+  reg('item_leather_t0', leatherGrid, { R: '#78350f', B: '#b45309' });
+  reg('item_leather_t1', leatherGrid, { R: '#475569', B: '#94a3b8' });
+  reg('item_leather_t2', leatherGrid, { R: '#92400e', B: '#facc15' });
+  reg('item_leather_t3', leatherGrid, { R: '#15803d', B: '#4ade80' });
+  reg('item_leather_t4', leatherGrid, { R: '#9f1239', B: '#fb7185' });
+  reg('item_leather_ut', leatherGrid, { R: '#0284c7', B: '#f472b6' });
+
+  // Heavy Armor (Knight) — broad shoulder pauldrons, armored chestplate & tassets
+  const heavyGrid = [
+    '............',
+    '.BBB....BBB.',
+    'BRRRB..BRRRB',
+    'BRRRRRRRRRRB',
+    '.RRRRBBRRRR.',
+    '..RRRBBBRR..',
+    '..RRRRRRRR..',
+    '..BBBBBBBB..',
+    '..RRR..RRR..',
+    '..RRR..RRR..',
+    '............',
+    '............',
+  ];
+  reg('item_heavy_t0', heavyGrid, { R: '#64748b', B: '#cbd5e1' });
+  reg('item_heavy_t1', heavyGrid, { R: '#94a3b8', B: '#f8fafc' });
+  reg('item_heavy_t2', heavyGrid, { R: '#991b1b', B: '#facc15' });
+  reg('item_heavy_t3', heavyGrid, { R: '#334155', B: '#38bdf8' });
+  reg('item_heavy_t4', heavyGrid, { R: '#881337', B: '#fda4af' });
+  reg('item_heavy_ut', heavyGrid, { R: '#ca8a04', B: '#fef08a' });
+
+  const ringGrid = [
+    '............',
+    '............',
+    '....GGGG....',
+    '...GggggG...',
+    '..BB....BB..',
+    '..BB....BB..',
+    '..BB....BB..',
+    '...BBBBBB...',
+    '....BBBB....',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_ring_t1', ringGrid, { B: '#cbd5e1', G: '#dc2626', g: '#fca5a5' });
+  reg('item_ring_t2', ringGrid, { B: '#94a3b8', G: '#334155', g: '#cbd5e1' });
+  reg('item_ring_t3', ringGrid, { B: '#facc15', G: '#16a34a', g: '#86efac' });
+  reg('item_ring_t3_att', ringGrid, { B: '#facc15', G: '#9333ea', g: '#e9d5ff' });
+  reg('item_ring_t4', ringGrid, { B: '#facc15', G: '#f43f5e', g: '#fecdd3' });
+  reg('item_ring_ut', ringGrid, { B: '#22d3ee', G: '#facc15', g: '#ffffff' });
+
+  const potGrid = [
+    '............',
+    '.....CC.....',
+    '.....BB.....',
+    '....BBBB....',
+    '...BppppB...',
+    '..BppppppB..',
+    '..BppWWppB..',
+    '..BppppppB..',
+    '...BBBBBB...',
+    '............',
+    '............',
+    '............',
+  ];
+  reg('item_hp_pot', potGrid, { C: '#d97706', B: '#e2e8f0', p: '#ef4444', W: '#fecaca' });
+  reg('item_mp_pot', potGrid, { C: '#d97706', B: '#e2e8f0', p: '#3b82f6', W: '#bfdbfe' });
+  reg('item_stat_att', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#9333ea', W: '#f3e8ff' });
+  reg('item_stat_def', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#334155', W: '#94a3b8' });
+  reg('item_stat_spd', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#16a34a', W: '#bbf7d0' });
+  reg('item_stat_dex', potGrid, { C: '#facc15', B: '#e2e8f0', p: '#f97316', W: '#ffedd5' });
+
+  cachedBank = { canvases, dataUrls };
+  return cachedBank;
+}
